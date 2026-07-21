@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -7,12 +7,35 @@ const sourcePath = path.join(projectDir, 'index.html');
 const outputDir = path.join(projectDir, 'dist', 'server');
 const outputPath = path.join(outputDir, 'index.js');
 const html = await readFile(sourcePath, 'utf8');
+const soundDir = path.join(projectDir, 'assets', 'sfx');
+const soundFiles = (await readdir(soundDir)).filter((name) => name.endsWith('.wav'));
+const assets = {};
+for (const name of soundFiles) {
+  assets[`/assets/sfx/${name}`] = {
+    contentType: 'audio/wav',
+    body: (await readFile(path.join(soundDir, name))).toString('base64')
+  };
+}
 
 const worker = `const html = ${JSON.stringify(html)};
+const assets = ${JSON.stringify(assets)};
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    const asset = assets[url.pathname];
+    if (asset) {
+      const binary = atob(asset.body);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Response(bytes, {
+        headers: {
+          'content-type': asset.contentType,
+          'cache-control': 'public, max-age=31536000, immutable',
+          'x-content-type-options': 'nosniff'
+        }
+      });
+    }
     if (url.pathname !== '/' && url.pathname !== '/index.html') {
       return new Response('Not found', { status: 404 });
     }
