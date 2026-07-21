@@ -7,6 +7,10 @@ const sourcePath = path.join(projectDir, 'index.html');
 const outputDir = path.join(projectDir, 'dist', 'server');
 const outputPath = path.join(outputDir, 'index.js');
 const html = await readFile(sourcePath, 'utf8');
+let recommendations = null;
+try {
+  recommendations = await readFile(path.join(projectDir, 'recommendations.json'), 'utf8');
+} catch {}
 const soundDir = path.join(projectDir, 'assets', 'sfx');
 const soundFiles = (await readdir(soundDir)).filter((name) => name.endsWith('.wav'));
 const assets = {};
@@ -19,10 +23,20 @@ for (const name of soundFiles) {
 
 const worker = `const html = ${JSON.stringify(html)};
 const assets = ${JSON.stringify(assets)};
+const recommendations = ${JSON.stringify(recommendations)};
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    if (recommendations && url.pathname === '/recommendations.json') {
+      return new Response(recommendations, {
+        headers: {
+          'content-type': 'application/json; charset=UTF-8',
+          'cache-control': 'public, max-age=0, must-revalidate',
+          'x-content-type-options': 'nosniff'
+        }
+      });
+    }
     const asset = assets[url.pathname];
     if (asset) {
       const binary = atob(asset.body);

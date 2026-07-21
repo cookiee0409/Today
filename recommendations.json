@@ -1,0 +1,92 @@
+[
+  {
+    "id": "stretch",
+    "category": "health",
+    "emoji": "🧘",
+    "title": "아침 스트레칭 10분",
+    "why": "몸을 깨우고 하루의 첫 완료를 가볍게 만들어요.",
+    "time": "07:30",
+    "priority": "low",
+    "memo": "목·어깨·허리 중심으로 천천히 풀기"
+  },
+  {
+    "id": "workout",
+    "category": "health",
+    "emoji": "🏃",
+    "title": "가벼운 운동 20분",
+    "why": "짧아도 매일 움직이는 리듬을 만드는 루틴이에요.",
+    "time": "18:30",
+    "priority": "medium",
+    "memo": "걷기, 홈트, 자전거 중 오늘 가능한 운동 선택"
+  },
+  {
+    "id": "medicine",
+    "category": "health",
+    "emoji": "💊",
+    "title": "약·영양제 챙겨 먹기",
+    "why": "놓치기 쉬운 건강 습관을 매일 같은 시간에 확인해요.",
+    "time": "08:00",
+    "priority": "high",
+    "memo": "복용 지침과 정해진 시간을 확인하세요"
+  },
+  {
+    "id": "read",
+    "category": "growth",
+    "emoji": "📚",
+    "title": "책 20분 읽기",
+    "why": "부담 없는 분량으로 독서 흐름을 꾸준히 이어가요.",
+    "time": "21:00",
+    "priority": "medium",
+    "memo": "읽은 페이지나 한 줄 감상을 메모하기"
+  },
+  {
+    "id": "language",
+    "category": "growth",
+    "emoji": "🗣️",
+    "title": "외국어 15분 공부",
+    "why": "짧은 복습을 매일 반복하면 학습 공백이 줄어들어요.",
+    "time": "20:30",
+    "priority": "medium",
+    "memo": "단어 복습 또는 짧은 듣기 한 세트"
+  },
+  {
+    "id": "journal",
+    "category": "growth",
+    "emoji": "✍️",
+    "title": "하루 3줄 기록하기",
+    "why": "오늘의 성취와 감정을 짧게 정리하는 마감 루틴이에요.",
+    "time": "22:00",
+    "priority": "low",
+    "memo": "잘한 일, 배운 점, 내일 할 일 한 줄씩"
+  },
+  {
+    "id": "plan",
+    "category": "life",
+    "emoji": "🗓️",
+    "title": "내일 할 일 3개 정하기",
+    "why": "다음 날의 첫 결정을 미리 끝내 아침을 가볍게 해요.",
+    "time": "21:30",
+    "priority": "medium",
+    "memo": "가장 중요한 일부터 세 가지만 선택"
+  },
+  {
+    "id": "tidy",
+    "category": "life",
+    "emoji": "🧹",
+    "title": "책상 10분 정리",
+    "why": "작업 공간을 초기화해 다음 집중을 쉽게 시작해요.",
+    "time": "19:30",
+    "priority": "low",
+    "memo": "쓰레기, 제자리, 내일 필요한 물건 순서로 정리"
+  },
+  {
+    "id": "expense",
+    "category": "life",
+    "emoji": "💳",
+    "title": "오늘 지출 기록하기",
+    "why": "하루 단위로 확인하면 밀리지 않고 소비 흐름이 보여요.",
+    "time": "22:10",
+    "priority": "low",
+    "memo": "금액과 용도만 간단히 기록"
+  }
+]

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fastly.jsdelivr.net">
+<link href="https://fastly.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+@keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.32)} 70%{transform:scale(.88)} 100%{transform:scale(1)} }
+@keyframes confettiFly { 0%{transform:translate(-50%,-50%) rotate(0); opacity:1} 100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); opacity:0} }
+@keyframes ringPulse { 0%{transform:translate(-50%,-50%) scale(.2); opacity:.95} 100%{transform:translate(-50%,-50%) scale(3.8); opacity:0} }
+@keyframes sparkle { 0%{transform:translate(-50%,-50%) scale(0) rotate(0); opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.5) rotate(200deg); opacity:0} }
+@keyframes neonFlash { 0%{box-shadow:0 0 0 rgba(0,0,0,0)} 28%{box-shadow:0 0 30px var(--gl), inset 0 0 22px var(--gl)} 100%{box-shadow:0 0 0 rgba(0,0,0,0)} }
+@keyframes slideUp { from{transform:translateY(24px); opacity:0} to{transform:translateY(0); opacity:1} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes popIn { from{transform:translateY(-8px) scale(.96); opacity:0} to{transform:translateY(0) scale(1); opacity:1} }
+.tdscroll::-webkit-scrollbar{width:8px}
+.tdscroll::-webkit-scrollbar-thumb{background:rgba(140,150,170,.28);border-radius:8px}
+.tdscroll::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<div class="tdscroll" style="{{ rootStyle }}">
+  <div style="{{ headerStyle }}">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="{{ eyebrowStyle }}">오늘의 할일</div>
+      <button onClick="{{ toggleCal }}" style="{{ dateBtnStyle }}">
+        <span style="{{ dateStyle }}">{{ dateLabel }}</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="{{ calIconStyle }}"><rect x="3" y="4.5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"></rect><path d="M3 9h18M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      </button>
+      <div style="{{ dayStyle }}">{{ dayLabel }}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="position:relative;width:60px;height:60px;flex:none">
+        <svg width="60" height="60" viewBox="0 0 60 60" style="transform:rotate(-90deg)">
+          <circle cx="30" cy="30" r="24" fill="none" stroke="{{ ringTrack }}" stroke-width="6.5"></circle>
+          <circle cx="30" cy="30" r="24" fill="none" stroke="{{ ringColor }}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="{{ ringCirc }}" stroke-dashoffset="{{ ringOffset }}" style="{{ ringProgStyle }}"></circle>
+        </svg>
+        <div style="{{ ringPctStyle }}">{{ pctLabel }}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">
+        <div style="{{ progCountStyle }}"><span style="{{ progBigStyle }}">{{ doneCount }}</span>/{{ total }} 완료</div>
+        <div style="{{ progSubStyle }}">{{ cheerText }}</div>
+      </div>
+      <button onClick="{{ openNew }}" style="{{ addBtnStyle }}" aria-label="새 할 일 추가">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <sc-if value="{{ showCal }}">
+    <div style="{{ calBackdrop }}" onClick="{{ closeCal }}"></div>
+    <div style="{{ calPopStyle }}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <button onClick="{{ prevMonth }}" style="{{ calNavStyle }}">‹</button>
+        <div style="{{ calMonthStyle }}">{{ calMonthLabel }}</div>
+        <button onClick="{{ nextMonth }}" style="{{ calNavStyle }}">›</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px">
+        <sc-for list="{{ calDow }}" as="d" hint-placeholder-count="7">
+          <div style="{{ d.style }}">{{ d.label }}</div>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
+        <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="35">
+          <button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}<span style="{{ c.dotStyle }}"></span></button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="{{ listStyle }}">
+    <sc-for list="{{ viewTodos }}" as="t" hint-placeholder-count="5">
+      <div style="{{ t.cardStyle }}">
+        <div style="position:relative;flex:none">
+          <button onClick="{{ t.onToggle }}" style="{{ t.checkStyle }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="{{ t.checkMarkStyle }}"><path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <sc-if value="{{ t.showBurst }}">
+            <sc-for list="{{ t.burstRings }}" as="r" hint-placeholder-count="2"><span style="{{ r }}"></span></sc-for>
+            <sc-for list="{{ t.burstParts }}" as="c" hint-placeholder-count="16"><span style="{{ c }}"></span></sc-for>
+            <sc-for list="{{ t.burstStars }}" as="s" hint-placeholder-count="6"><span style="{{ s.style }}">✦</span></sc-for>
+          </sc-if>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+          <div style="{{ t.titleStyle }}">{{ t.title }}</div>
+          <div style="display:flex;align-items:center;gap:7px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="{{ t.repeatIconStyle }}"><path d="M4 9a8 8 0 0114-4m2 2V3m0 4h-4M20 15a8 8 0 01-14 4m-2-2v4m0-4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span style="{{ t.repeatTextStyle }}">{{ t.repeatText }}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex:none">
+          <span style="{{ t.badgeStyle }}">{{ t.prioLabel }}</span>
+          <button onClick="{{ t.onEdit }}" style="{{ t.editBtnStyle }}" aria-label="편집">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2 2 0 000-3l-1-1a2 2 0 00-3 0L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ isEmpty }}">
+      <div style="{{ emptyStyle }}">
+        <div style="font-size:40px;margin-bottom:10px">🗓️</div>
+        <div style="{{ emptyTitleStyle }}">이 날의 할 일이 없어요</div>
+        <div style="{{ emptySubStyle }}">우측 상단 + 버튼으로 추가해 보세요</div>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ showModal }}">
+    <div style="{{ overlayStyle }}" onClick="{{ closeModal }}">
+      <div style="{{ modalStyle }}" onClick="{{ stop }}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+          <div style="{{ modalTitleStyle }}">{{ modalHeading }}</div>
+          <button onClick="{{ closeModal }}" style="{{ modalCloseStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+          </button>
+        </div>
+        <div style="{{ modalDateStyle }}">📅 {{ dateLabel }} · {{ dayLabel }}</div>
+
+        <div style="{{ fieldLabelStyle }}">할 일</div>
+        <input value="{{ draftTitle }}" onInput="{{ onTitleInput }}" placeholder="예: 저녁 러닝 3km" style="{{ inputStyle }}">
+
+        <div style="{{ fieldLabelStyle }}">반복 설정</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <sc-for list="{{ modeBtns }}" as="m" hint-placeholder-count="4">
+            <button onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.label }}</button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ showWeekdays }}">
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <sc-for list="{{ weekdayBtns }}" as="w" hint-placeholder-count="7">
+              <button onClick="{{ w.onClick }}" style="{{ w.style }}">{{ w.label }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ showDate }}">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <span style="{{ helperTextStyle }}">매월</span>
+            <input value="{{ draftDate }}" onInput="{{ onDateInput }}" type="number" min="1" max="31" style="{{ numInputStyle }}">
+            <span style="{{ helperTextStyle }}">일</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ showInterval }}">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <input value="{{ draftN }}" onInput="{{ onNInput }}" type="number" min="1" style="{{ numInputStyle }}">
+            <span style="{{ helperTextStyle }}">일마다 반복</span>
+          </div>
+        </sc-if>
+
+        <div style="{{ fieldLabelStyle }}">중요도</div>
+        <div style="display:flex;gap:10px;margin-bottom:26px">
+          <sc-for list="{{ prioBtns }}" as="p" hint-placeholder-count="3">
+            <button onClick="{{ p.onClick }}" style="{{ p.style }}"><span style="{{ p.dotStyle }}"></span>{{ p.label }}</button>
+          </sc-for>
+        </div>
+
+        <button onClick="{{ saveDraft }}" style="{{ saveStyle }}">저장하기</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:420,&quot;height&quot;:760},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;,&quot;diary&quot;,&quot;neon&quot;,&quot;neonPastel&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'dark'|'diary'|'neon'|'neonPastel'&quot;},&quot;compact&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = (() => {
+    const t = new Date();
+    const key = `${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}`;
+    const tmr = new Date(t.getTime()+86400000);
+    const tmrKey = `${tmr.getFullYear()}-${tmr.getMonth()+1}-${tmr.getDate()}`;
+    return {
+      selectedKey: key, viewY: t.getFullYear(), viewM: t.getMonth(),
+      todosByDate: {
+        [key]: [
+          {id:1,title:'모닝 스트레칭 15분',repeat:{mode:'daily'},priority:'low',done:true},
+          {id:2,title:'프로젝트 기획안 초안 작성',repeat:{mode:'weekdays',days:['월','수','금']},priority:'high',done:false},
+          {id:3,title:'밀린 이메일 회신 정리',repeat:{mode:'daily'},priority:'medium',done:true},
+          {id:4,title:'점심 후 30분 산책',repeat:{mode:'daily'},priority:'low',done:false},
+          {id:5,title:'디자인 시스템 컴포넌트 검토',repeat:{mode:'weekdays',days:['화','목']},priority:'high',done:false},
+          {id:6,title:'주간 회고 노트 작성',repeat:{mode:'interval',n:7},priority:'medium',done:false},
+          {id:7,title:'영양제 챙겨 먹기',repeat:{mode:'daily'},priority:'low',done:true},
+        ],
+        [tmrKey]: [
+          {id:11,title:'치과 정기 검진 예약',repeat:{mode:'date',date:22},priority:'high',done:false},
+          {id:12,title:'장보기 (주말 식단)',repeat:{mode:'weekdays',days:['수','토']},priority:'medium',done:false},
+        ],
+      },
+      showModal:false, draft:null, bursts:{}, justToggled:null, showCal:false,
+    };
+  })();
+
+  P(){ return {high:{label:'높음'},medium:{label:'보통'},low:{label:'낮음'}}; }
+  prioColors(m){
+    if(m==='neon') return {high:'#FF2D95',medium:'#FFD23F',low:'#16F5C7'};
+    if(m==='neonPastel') return {high:'#FF9EC4',medium:'#FFE59E',low:'#9EF5D5'};
+    return {high:'#EF5A63',medium:'#E5972B',low:'#1FA98F'};
+  }
+  theme(){
+    const m=this.props.mode||'light';
+    if(m==='dark') return {mode:m,accent:'#7C97FF',bg:'#15171E',surface:'#1F2330',text:'#EDEFF5',sub:'#8A93A8',border:'#2C313F',shadow:'0 10px 30px rgba(0,0,0,.4)',ringTrack:'#2C313F',field:'#262B39',fieldBorder:'#333A4B',pop:'#1F2330'};
+    if(m==='diary') return {mode:m,accent:'#E0896E',bg:'#F5EAD6',surface:'#FFFCF4',text:'#5B4736',sub:'#A89279',border:'#EBDCC2',shadow:'0 8px 22px rgba(150,120,80,.14)',ringTrack:'#EBDCC2',field:'#FBF4E6',fieldBorder:'#E7D6BB',pop:'#FFFCF4'};
+    if(m==='neon') return {mode:m,accent:'#16F5C7',bg:'#08070F',surface:'#12101C',text:'#F3EEFF',sub:'#7E7699',border:'#241E38',shadow:'0 10px 34px rgba(0,0,0,.6)',ringTrack:'#241E38',field:'#1A1728',fieldBorder:'#2E2745',pop:'#12101C'};
+    if(m==='neonPastel') return {mode:m,accent:'#9EF5D5',bg:'#1A1530',surface:'#251E40',text:'#F4EFFF',sub:'#A296C4',border:'#352C57',shadow:'0 10px 34px rgba(20,10,45,.5)',ringTrack:'#352C57',field:'#2B2350',fieldBorder:'#3D3468',pop:'#251E40'};
+    return {mode:m,accent:'#6C8BFF',bg:'#F3F5F9',surface:'#FFFFFF',text:'#1E2536',sub:'#8792A6',border:'#EEF1F7',shadow:'0 8px 26px rgba(35,45,70,.07)',ringTrack:'#ECEFF5',field:'#F6F8FB',fieldBorder:'#E7ECF3',pop:'#FFFFFF'};
+  }
+  cardGrad(pri,mode){
+    const g={
+      light:{high:'linear-gradient(135deg,#FFF1F1,#FFE0E2)',medium:'linear-gradient(135deg,#FFF7E7,#FFEDCC)',low:'linear-gradient(135deg,#E7F8F3,#D2F1E8)'},
+      diary:{high:'linear-gradient(135deg,#FBE6DD,#F5D2C6)',medium:'linear-gradient(135deg,#FBF0D6,#F4E2BB)',low:'linear-gradient(135deg,#E4F0DD,#D2E8C8)'},
+      dark:{high:'linear-gradient(135deg,rgba(239,90,99,.22),rgba(239,90,99,.05)),#1F2330',medium:'linear-gradient(135deg,rgba(229,151,43,.22),rgba(229,151,43,.05)),#1F2330',low:'linear-gradient(135deg,rgba(31,169,143,.24),rgba(31,169,143,.06)),#1F2330'},
+      neon:{high:'linear-gradient(135deg,rgba(255,45,149,.26),rgba(255,45,149,.02)),#12101C',medium:'linear-gradient(135deg,rgba(255,210,63,.24),rgba(255,210,63,.02)),#12101C',low:'linear-gradient(135deg,rgba(22,245,199,.24),rgba(22,245,199,.02)),#12101C'},
+      neonPastel:{high:'linear-gradient(135deg,rgba(255,158,196,.26),rgba(255,158,196,.05)),#251E40',medium:'linear-gradient(135deg,rgba(255,229,158,.24),rgba(255,229,158,.05)),#251E40',low:'linear-gradient(135deg,rgba(158,245,213,.26),rgba(158,245,213,.05)),#251E40'},
+    };
+    return (g[mode]||g.light)[pri];
+  }
+
+  keyOf(y,m,d){ return `${y}-${m+1}-${d}`; }
+  parseKey(k){ const[y,m,d]=k.split('-').map(Number); return {y,m:m-1,d}; }
+  list(){ return this.state.todosByDate[this.state.selectedKey]||[]; }
+  setList(fn){ this.setState(s=>{ const cur=s.todosByDate[s.selectedKey]||[]; return {todosByDate:{...s.todosByDate,[s.selectedKey]:fn(cur.slice())}}; }); }
+
+  makeBurst(pal,neon){
+    const parts=Array.from({length:neon?26:16},()=>{
+      const a=Math.random()*Math.PI*2, d=40+Math.random()*50;
+      return {dx:Math.cos(a)*d, dy:Math.sin(a)*d-10, rot:(Math.random()*720-360)+'deg', col:pal[Math.floor(Math.random()*pal.length)], sz:4+Math.random()*(neon?6:4), delay:Math.random()*.06, shape:Math.random()<.35?'50%':'2px', dur:.75+Math.random()*.4};
+    });
+    const stars=neon?Array.from({length:7},()=>{const a=Math.random()*Math.PI*2,d=28+Math.random()*46;return {dx:Math.cos(a)*d,dy:Math.sin(a)*d-10,col:pal[Math.floor(Math.random()*pal.length)],delay:Math.random()*.12};}):[];
+    return {parts,stars};
+  }
+  clearBurst(id){ this.setState(s=>{const b={...s.bursts};delete b[id];return{bursts:b};}); }
+  buildBurstData(burst,acc,neon){
+    if(!burst) return {showBurst:false,rings:[],parts:[],stars:[]};
+    const rings=[{position:'absolute',left:'50%',top:'50%',width:30,height:30,borderRadius:'50%',border:'2.5px solid '+acc,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:4,boxShadow:neon?'0 0 18px '+acc:'none',animation:'ringPulse .72s ease-out forwards'}];
+    if(neon) rings.push({position:'absolute',left:'50%',top:'50%',width:30,height:30,borderRadius:'50%',border:'1.5px solid '+acc,transform:'translate(-50%,-50%)',pointerEvents:'none',zIndex:4,opacity:.55,animation:'ringPulse .95s .1s ease-out forwards'});
+    const parts=(burst.parts||[]).map(c=>({position:'absolute',left:'50%',top:'50%',width:c.sz,height:c.sz,borderRadius:c.shape,background:c.col,pointerEvents:'none',zIndex:6,boxShadow:neon?'0 0 8px '+c.col:'none',animation:`confettiFly ${c.dur}s cubic-bezier(.2,.7,.3,1) ${c.delay}s forwards`,'--dx':c.dx+'px','--dy':c.dy+'px','--rot':c.rot}));
+    const stars=(burst.stars||[]).map(c=>({style:{position:'absolute',left:'50%',top:'50%',fontSize:15,lineHeight:1,color:c.col,pointerEvents:'none',zIndex:7,textShadow:'0 0 9px '+c.col,animation:`sparkle .82s ${c.delay}s ease-out forwards`,'--dx':c.dx+'px','--dy':c.dy+'px'}}));
+    return {showBurst:true,rings,parts,stars};
+  }
+
+  toggle(id){
+    const item=this.list().find(x=>x.id===id);
+    const willDone=item?!item.done:true;
+    this.setList(list=>list.map(t=>t.id===id?{...t,done:!t.done}:t));
+    if(willDone){
+      const m=this.props.mode||'light', neon=m==='neon'||m==='neonPastel';
+      const PAL={light:['#EF5A63','#E5972B','#1FA98F','#6C8BFF','#FFC94D'],dark:['#EF5A63','#E5972B','#1FA98F','#7C97FF','#FFC94D'],diary:['#E0896E','#E7C56B','#8FC79B','#C89BE0'],neon:['#FF2D95','#16F5C7','#FFD23F','#4DE1FF','#B14DFF'],neonPastel:['#FF9EC4','#9EF5D5','#A9B8FF','#FFE59E','#D5A9FF']};
+      this.setState(s=>{const b={...s.bursts};b[id]=this.makeBurst(PAL[m]||PAL.light,neon);return{bursts:b};});
+      setTimeout(()=>this.clearBurst(id),1150);
+    }
+    this.setState({justToggled:id});
+    setTimeout(()=>this.setState({justToggled:null}),700);
+  }
+  openNew(){ this.setState({showModal:true,showCal:false,draft:{id:null,title:'',mode:'daily',days:[],date:1,n:3,priority:'medium'}}); }
+  edit(id){ const t=this.list().find(x=>x.id===id);const r=t.repeat||{}; this.setState({showModal:true,draft:{id:t.id,title:t.title,mode:r.mode||'daily',days:r.days||[],date:r.date||1,n:r.n||3,priority:t.priority}}); }
+  closeModal(){ this.setState({showModal:false,draft:null}); }
+  patch(p){ this.setState(s=>({draft:{...s.draft,...p}})); }
+  toggleDay(d){ this.setState(s=>{const days=s.draft.days.includes(d)?s.draft.days.filter(x=>x!==d):[...s.draft.days,d];return{draft:{...s.draft,days}};}); }
+  save(){
+    const d=this.state.draft; if(!d) return;
+    const repeat={mode:d.mode};
+    if(d.mode==='weekdays') repeat.days=d.days.length?d.days:['월'];
+    if(d.mode==='date') repeat.date=d.date;
+    if(d.mode==='interval') repeat.n=d.n;
+    const title=(d.title||'').trim()||'제목 없는 할 일';
+    this.setList(list=>{ if(d.id) return list.map(t=>t.id===d.id?{...t,title,repeat,priority:d.priority}:t); return [...list,{id:Date.now(),title,repeat,priority:d.priority,done:false}]; });
+    this.setState({showModal:false,draft:null});
+  }
+  repeatText(r){ if(!r)return'반복 없음'; if(r.mode==='daily')return'매일'; if(r.mode==='weekdays')return'매주 '+(r.days||[]).join('·'); if(r.mode==='date')return'매월 '+r.date+'일'; if(r.mode==='interval')return r.n+'일마다'; return'반복 없음'; }
+  prevMonth(){ this.setState(s=>{let m=s.viewM-1,y=s.viewY;if(m<0){m=11;y--;}return{viewM:m,viewY:y};}); }
+  nextMonth(){ this.setState(s=>{let m=s.viewM+1,y=s.viewY;if(m>11){m=0;y++;}return{viewM:m,viewY:y};}); }
+  pickDate(key){ this.setState({selectedKey:key,showCal:false}); }
+
+  renderVals(){
+    const compact=!!this.props.compact, th=this.theme(), P=this.P(), mode=th.mode;
+    const PC=this.prioColors(mode), neon=(mode==='neon'||mode==='neonPastel');
+    const wd=['일','월','화','수','목','금','토'];
+    const today=new Date(); const todayKey=this.keyOf(today.getFullYear(),today.getMonth(),today.getDate());
+    const sel=this.parseKey(this.state.selectedKey);
+    const list=this.list();
+    const total=list.length, doneCount=list.filter(t=>t.done).length, pct=total?doneCount/total:0;
+    const ringCirc=2*Math.PI*24, pad=compact?20:34;
+
+    const sorted=[...list].map((t,i)=>({t,i})).sort((a,b)=>(a.t.done-b.t.done)||(a.i-b.i)).map(x=>x.t);
+    const softTxt=neon?th.text:(mode==='dark'?th.text:'#3A2E28');
+    const softSub=neon?th.sub:(mode==='dark'?th.sub:'rgba(70,55,45,.62)');
+    const viewTodos=sorted.map(t=>{
+      const acc=PC[t.priority], label=P[t.priority].label;
+      const flash=(this.state.justToggled===t.id);
+      const bd=this.buildBurstData(this.state.bursts[t.id],acc,neon);
+      return {
+        id:t.id,title:t.title,prioLabel:label,repeatText:this.repeatText(t.repeat),
+        cardStyle:{display:'flex',alignItems:'center',gap:compact?13:15,position:'relative',overflow:'visible',
+          padding:compact?'15px 16px':'18px 22px',borderRadius:18,background:t.done?th.surface:this.cardGrad(t.priority,mode),
+          border:'1px solid '+(t.done?th.border:(neon?acc+'55':'transparent')),
+          boxShadow:t.done?'none':(neon?('0 0 20px '+acc+'26, '+th.shadow):th.shadow),opacity:t.done?.5:1,
+          '--gl':acc, animation:(flash&&neon)?'neonFlash .78s ease':'none',
+          transition:'opacity .45s ease, box-shadow .45s ease, background .5s ease'},
+        checkStyle:{width:compact?26:28,height:compact?26:28,borderRadius:'50%',flex:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',padding:0,
+          border:'2.4px solid '+(t.done?acc:(neon?'rgba(255,255,255,.30)':(mode==='dark'?th.border:'rgba(255,255,255,.9)'))),
+          background:t.done?acc:(neon?'rgba(255,255,255,.06)':(mode==='dark'?'rgba(255,255,255,.06)':'rgba(255,255,255,.55)')),
+          boxShadow:t.done?(neon?('0 0 16px '+acc+', 0 0 5px '+acc):'none'):(neon?('0 0 8px '+acc+'55'):'0 1px 3px rgba(0,0,0,.08)'),
+          transition:'background .25s ease, border-color .25s ease, box-shadow .25s ease',animation:flash?'pop .55s ease':'none'},
+        checkMarkStyle:{opacity:t.done?1:0,transform:t.done?'scale(1)':'scale(.5)',transition:'opacity .2s ease, transform .2s ease'},
+        titleStyle:{fontSize:compact?15.5:17,fontWeight:600,letterSpacing:'-.01em',lineHeight:1.35,textDecoration:t.done?'line-through':'none',textDecorationThickness:'1.5px',color:t.done?th.sub:softTxt,textShadow:(neon&&!t.done)?('0 0 10px '+acc+'40'):'none',transition:'color .4s ease'},
+        repeatIconStyle:{color:t.done?th.sub:softSub,flex:'none'},
+        repeatTextStyle:{fontSize:12.5,fontWeight:600,color:t.done?th.sub:softSub},
+        badgeStyle:{fontSize:12,fontWeight:800,letterSpacing:'-.01em',padding:'5px 11px',borderRadius:999,background:t.done?th.field:acc,color:t.done?th.sub:(neon?'#0B0A14':'#fff'),boxShadow:(neon&&!t.done)?('0 0 12px '+acc+'80'):'none',whiteSpace:'nowrap'},
+        editBtnStyle:{width:32,height:32,borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',border:'none',background:'transparent',color:t.done?th.sub:softSub,transition:'background .15s'},
+        onToggle:()=>this.toggle(t.id),onEdit:()=>this.edit(t.id),
+        showBurst:bd.showBurst,burstRings:bd.rings,burstParts:bd.parts,burstStars:bd.stars,
+      };
+    });
+
+    const first=new Date(this.state.viewY,this.state.viewM,1).getDay();
+    const dim=new Date(this.state.viewY,this.state.viewM+1,0).getDate();
+    const calCells=[];
+    for(let i=0;i<first;i++) calCells.push({label:'',dotStyle:{display:'none'},onClick:()=>{},style:{visibility:'hidden',height:36}});
+    for(let dd=1;dd<=dim;dd++){
+      const key=this.keyOf(this.state.viewY,this.state.viewM,dd);
+      const isSel=key===this.state.selectedKey, isTod=key===todayKey;
+      const has=(this.state.todosByDate[key]||[]).length>0;
+      calCells.push({label:String(dd),onClick:()=>this.pickDate(key),
+        style:{position:'relative',height:36,borderRadius:10,border:isTod&&!isSel?'1.5px solid '+th.accent:'1.5px solid transparent',cursor:'pointer',fontSize:13.5,fontWeight:isSel||isTod?800:600,
+          background:isSel?th.accent:'transparent',color:isSel?(neon?'#0B0A14':'#fff'):th.text,boxShadow:isSel&&neon?('0 0 14px '+th.accent):'none',transition:'all .12s ease',display:'flex',alignItems:'center',justifyContent:'center'},
+        dotStyle:{display:has?'block':'none',position:'absolute',bottom:5,left:'50%',transform:'translateX(-50%)',width:4,height:4,borderRadius:'50%',background:isSel?(neon?'#0B0A14':'#fff'):th.accent}});
+    }
+    const calDow=wd.map((w,i)=>({label:w,style:{textAlign:'center',fontSize:11,fontWeight:700,padding:'4px 0',color:i===0?'#EF5A63':(i===6?'#6C8BFF':th.sub)}}));
+
+    const d=this.state.draft||{};
+    const modeDefs=[['daily','매일 반복'],['weekdays','특정 요일'],['date','특정 날짜'],['interval','주기 반복']];
+    const chipBase=s=>({padding:'11px 12px',borderRadius:12,fontSize:14,fontWeight:600,cursor:'pointer',textAlign:'center',border:'1.5px solid '+(s?'transparent':th.fieldBorder),background:s?th.accent:th.field,color:s?(neon?'#0B0A14':'#fff'):th.sub,transition:'all .15s ease'});
+    const modeBtns=modeDefs.map(([k,l])=>({label:l,style:chipBase(d.mode===k),onClick:()=>this.patch({mode:k})}));
+    const weekdayBtns=['월','화','수','목','금','토','일'].map(day=>{const s=(d.days||[]).includes(day);return{label:day,onClick:()=>this.toggleDay(day),style:{flex:1,height:42,borderRadius:11,fontSize:14,fontWeight:700,cursor:'pointer',border:'1.5px solid '+(s?'transparent':th.fieldBorder),background:s?th.accent:th.field,color:s?(neon?'#0B0A14':'#fff'):th.sub,transition:'all .15s ease'}};});
+    const prioBtns=[['high','높음'],['medium','보통'],['low','낮음']].map(([k,l])=>{const s=d.priority===k,acc=PC[k];return{label:l,onClick:()=>this.patch({priority:k}),style:{flex:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7,height:46,borderRadius:12,fontSize:14.5,fontWeight:700,cursor:'pointer',border:'1.5px solid '+(s?acc:th.fieldBorder),background:s?acc+'26':th.field,color:s?acc:th.sub,transition:'all .15s ease'},dotStyle:{width:9,height:9,borderRadius:'50%',background:acc,flex:'none'}};});
+
+    return {
+      dateLabel:`${sel.y}년 ${sel.m+1}월 ${sel.d}일`, dayLabel:wd[new Date(sel.y,sel.m,sel.d).getDay()]+'요일',
+      doneCount,total,pctLabel:Math.round(pct*100)+'%', cheerText:total===0?'새 할 일을 추가해요':(pct>=1?'전부 완료! 🎉':'잘 하고 있어요 👏'),
+      ringCirc,ringOffset:ringCirc*(1-pct),ringColor:pct>=1?th.accent:th.accent,ringTrack:th.ringTrack,
+      ringProgStyle:{transition:'stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)',filter:neon?('drop-shadow(0 0 5px '+th.accent+')'):'none'},
+      viewTodos,isEmpty:total===0,
+      showModal:this.state.showModal,openNew:()=>this.openNew(),closeModal:()=>this.closeModal(),stop:(e)=>e.stopPropagation(),saveDraft:()=>this.save(),
+      showCal:this.state.showCal,toggleCal:()=>this.setState(s=>({showCal:!s.showCal})),closeCal:()=>this.setState({showCal:false}),
+      prevMonth:()=>this.prevMonth(),nextMonth:()=>this.nextMonth(),calCells,calDow,calMonthLabel:`${this.state.viewY}년 ${this.state.viewM+1}월`,
+      modeBtns,weekdayBtns,prioBtns,showWeekdays:d.mode==='weekdays',showDate:d.mode==='date',showInterval:d.mode==='interval',
+      modalHeading:d.id?'할 일 편집':'새 할 일 추가',draftTitle:d.title||'',draftDate:d.date||1,draftN:d.n||3,
+      onTitleInput:(e)=>this.patch({title:e.target.value}),onDateInput:(e)=>this.patch({date:Number(e.target.value)||1}),onNInput:(e)=>this.patch({n:Number(e.target.value)||1}),
+
+      rootStyle:{position:'relative',height:'100%',boxSizing:'border-box',overflowY:'auto',background:th.bg,fontFamily:"'Pretendard',system-ui,sans-serif",padding:`${pad}px ${pad}px ${compact?40:44}px`,color:th.text},
+      headerStyle:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:16,marginBottom:compact?20:26,flexWrap:'wrap'},
+      eyebrowStyle:{fontSize:12.5,fontWeight:700,letterSpacing:'.04em',color:th.accent,textTransform:'uppercase',textShadow:neon?('0 0 10px '+th.accent+'70'):'none'},
+      dateBtnStyle:{display:'flex',alignItems:'center',gap:8,padding:0,border:'none',background:'transparent',cursor:'pointer'},
+      dateStyle:{fontSize:compact?23:28,fontWeight:800,letterSpacing:'-.02em',color:th.text,lineHeight:1.1},
+      calIconStyle:{color:th.sub},
+      dayStyle:{fontSize:14,fontWeight:600,color:th.sub},
+      progCountStyle:{fontSize:14,fontWeight:600,color:th.sub},
+      progBigStyle:{fontSize:22,fontWeight:800,color:th.text,letterSpacing:'-.02em'},
+      progSubStyle:{fontSize:11.5,fontWeight:500,color:th.sub},
+      ringPctStyle:{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12.5,fontWeight:800,color:th.text},
+      addBtnStyle:{width:52,height:52,borderRadius:17,border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',background:th.accent,boxShadow:neon?('0 0 22px '+th.accent):('0 10px 22px '+th.accent+'66'),transition:'transform .15s ease',flex:'none'},
+      listStyle:{display:'flex',flexDirection:'column',gap:compact?11:13},
+      emptyStyle:{textAlign:'center',padding:'54px 20px',color:th.sub},
+      emptyTitleStyle:{fontSize:16,fontWeight:700,color:th.text,marginBottom:5},
+      emptySubStyle:{fontSize:13.5,fontWeight:500,color:th.sub},
+      calBackdrop:{position:'absolute',inset:0,zIndex:20},
+      calPopStyle:{position:'absolute',top:compact?92:112,left:pad,zIndex:25,width:296,background:th.pop,border:'1px solid '+th.border,borderRadius:18,padding:16,boxShadow:'0 18px 44px rgba(20,25,45,.28)',animation:'popIn .18s ease',boxSizing:'border-box'},
+      calNavStyle:{width:32,height:32,borderRadius:9,border:'none',cursor:'pointer',background:th.field,color:th.text,fontSize:20,fontWeight:700,lineHeight:1,display:'flex',alignItems:'center',justifyContent:'center'},
+      calMonthStyle:{fontSize:15.5,fontWeight:800,color:th.text,letterSpacing:'-.01em'},
+      overlayStyle:{position:'absolute',inset:0,background:'rgba(12,10,24,.5)',backdropFilter:'blur(3px)',display:'flex',alignItems:compact?'flex-end':'center',justifyContent:'center',zIndex:30,animation:'fadeIn .2s ease',padding:compact?0:24,boxSizing:'border-box'},
+      modalStyle:{width:'100%',maxWidth:compact?'none':440,background:th.surface,borderRadius:compact?'26px 26px 0 0':24,padding:compact?'26px 22px 30px':'30px',boxShadow:'0 -10px 40px rgba(0,0,0,.3)',animation:'slideUp .3s cubic-bezier(.22,1,.36,1)',boxSizing:'border-box',maxHeight:'92%',overflowY:'auto'},
+      modalTitleStyle:{fontSize:20,fontWeight:800,letterSpacing:'-.02em',color:th.text},
+      modalCloseStyle:{width:34,height:34,borderRadius:10,border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',background:th.field,color:th.sub},
+      modalDateStyle:{fontSize:13,fontWeight:700,color:th.accent,background:th.field,padding:'9px 13px',borderRadius:10,marginBottom:20,display:'inline-block'},
+      fieldLabelStyle:{fontSize:13,fontWeight:700,color:th.sub,marginBottom:10,marginTop:2},
+      inputStyle:{width:'100%',boxSizing:'border-box',padding:'14px 16px',borderRadius:13,fontSize:15,fontWeight:500,marginBottom:20,border:'1.5px solid '+th.fieldBorder,background:th.field,color:th.text,fontFamily:'inherit',outline:'none'},
+      numInputStyle:{width:76,boxSizing:'border-box',padding:'11px 12px',borderRadius:11,fontSize:15,fontWeight:600,textAlign:'center',border:'1.5px solid '+th.fieldBorder,background:th.field,color:th.text,fontFamily:'inherit',outline:'none'},
+      helperTextStyle:{fontSize:14.5,fontWeight:600,color:th.sub},
+      saveStyle:{width:'100%',padding:'16px',borderRadius:14,border:'none',cursor:'pointer',fontSize:16,fontWeight:800,letterSpacing:'-.01em',background:th.accent,color:neon?'#0B0A14':'#fff',boxShadow:neon?('0 0 24px '+th.accent):('0 8px 20px '+th.accent+'59'),fontFamily:'inherit'},
+    };
+  }
+}
+</script>
+</body>
+</html>

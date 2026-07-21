@@ -35,6 +35,13 @@
   @keyframes sproutCheer { 0%,100%{transform:rotate(-18deg)} 50%{transform:rotate(14deg)} }
   @keyframes pomCheer { 0%,100%{transform:scale(.9) rotate(0)} 50%{transform:scale(1.18) rotate(18deg)} }
   @keyframes flagCheer { 0%,100%{transform:skewY(0)} 50%{transform:skewY(-12deg) translateX(1px)} }
+  @keyframes roamBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
+  @keyframes roamStepA { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+  @keyframes roamStepB { 0%,100%{transform:translateY(-3px)} 50%{transform:translateY(0)} }
+  @keyframes roamArm { 0%,100%{transform:rotate(-20deg)} 50%{transform:rotate(22deg)} }
+  @keyframes roamDance { 0%{transform:rotate(-13deg) translateY(0)} 25%{transform:rotate(0) translateY(-4px)} 50%{transform:rotate(13deg) translateY(0)} 75%{transform:rotate(0) translateY(-4px)} 100%{transform:rotate(-13deg) translateY(0)} }
+  @keyframes roamDanceArmL { 0%,100%{transform:rotate(-58deg)} 50%{transform:rotate(-128deg)} }
+  @keyframes roamDanceArmR { 0%,100%{transform:rotate(58deg)} 50%{transform:rotate(128deg)} }
 
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -149,6 +156,42 @@
   .mascot-high .extra-c{left:9px;top:6px;width:14px;height:8px;background:var(--m-main);clip-path:polygon(0 100%,0 50%,21% 50%,21% 0,43% 0,43% 38%,64% 38%,64% 0,86% 0,86% 50%,100% 50%,100% 100%);}
   .mascot-high .extra-d{left:7px;top:14px;width:18px;height:3px;background:var(--m-light);}
   .prio-btn .priority-mascot{scale:.74;margin:-5px -4px;}
+
+  /* roaming buddy — walks / runs / dances across the list area */
+  .roam-mascot{position:fixed;left:0;top:0;width:30px;height:34px;z-index:6;pointer-events:none;image-rendering:pixelated;
+    will-change:transform;opacity:0;transition:opacity .25s ease;
+    --rm-main:#64D8AE;--rm-dark:#258E70;--rm-light:#D7FFEF;
+    filter:drop-shadow(0 2px 0 color-mix(in srgb,var(--rm-dark) 26%,transparent));}
+  .roam-shadow{position:absolute;left:50%;bottom:-2px;width:22px;height:5px;border-radius:50%;background:rgba(20,25,45,.26);transform:translateX(-50%);filter:blur(1px);}
+  .roam-inner{position:absolute;inset:0;transform-origin:50% 100%;}
+  .roam-body{position:absolute;left:5px;top:5px;width:20px;height:19px;background:var(--rm-main);
+    clip-path:polygon(20% 0,80% 0,80% 15%,100% 15%,100% 82%,80% 82%,80% 100%,20% 100%,20% 82%,0 82%,0 15%,20% 15%);}
+  .roam-eye{position:absolute;top:12px;width:3px;height:4px;background:#243044;}
+  .roam-eye.left{left:9px}.roam-eye.right{right:9px}
+  .roam-cheek{position:absolute;top:17px;width:3px;height:2px;background:color-mix(in srgb,var(--rm-light) 75%,transparent);}
+  .roam-cheek.left{left:6px}.roam-cheek.right{right:6px}
+  .roam-mouth{position:absolute;left:12px;top:17px;width:6px;height:3px;border:2px solid #243044;border-top:0;}
+  .roam-arm{position:absolute;top:8px;width:4px;height:11px;background:var(--rm-main);transform-origin:50% 10%;}
+  .roam-arm.left{left:2px}.roam-arm.right{right:2px}
+  .roam-foot{position:absolute;top:25px;width:7px;height:6px;background:var(--rm-dark);}
+  .roam-foot.left{left:5px}.roam-foot.right{right:5px}
+  .roam-mascot.is-walk .roam-inner{animation:roamBob .5s steps(2,end) infinite;}
+  .roam-mascot.is-run .roam-inner{animation:roamBob .28s steps(2,end) infinite;}
+  .roam-mascot.is-idle .roam-inner{animation:roamBob 1.7s ease-in-out infinite;}
+  .roam-mascot.is-dance .roam-inner{animation:roamDance .62s ease-in-out infinite;}
+  .roam-mascot.is-walk .roam-foot.left{animation:roamStepA .5s steps(2,end) infinite;}
+  .roam-mascot.is-walk .roam-foot.right{animation:roamStepB .5s steps(2,end) infinite;}
+  .roam-mascot.is-run .roam-foot.left{animation:roamStepA .26s steps(2,end) infinite;}
+  .roam-mascot.is-run .roam-foot.right{animation:roamStepB .26s steps(2,end) infinite;}
+  .roam-mascot.is-dance .roam-foot.left{animation:roamStepA .3s steps(2,end) infinite;}
+  .roam-mascot.is-dance .roam-foot.right{animation:roamStepB .3s .15s steps(2,end) infinite;}
+  .roam-mascot.is-walk .roam-arm.left{animation:roamArm .5s ease-in-out infinite;}
+  .roam-mascot.is-walk .roam-arm.right{animation:roamArm .5s ease-in-out infinite reverse;}
+  .roam-mascot.is-run .roam-arm.left{animation:roamArm .26s ease-in-out infinite;}
+  .roam-mascot.is-run .roam-arm.right{animation:roamArm .26s ease-in-out infinite reverse;}
+  .roam-mascot.is-dance .roam-arm.left{animation:roamDanceArmL .5s ease-in-out infinite;}
+  .roam-mascot.is-dance .roam-arm.right{animation:roamDanceArmR .5s ease-in-out infinite;}
+
   .edit-btn{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;transition:background .15s;}
   .edit-btn:hover{background:var(--field);}
 
@@ -317,6 +360,26 @@
   .recommend-add{min-width:70px;padding:10px 11px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:12px;font-weight:850;cursor:pointer;flex:none;}
   .recommend-add.added{background:var(--field);color:var(--sub);border:1px solid var(--field-border);cursor:default;}
   .recommend-tip{margin-top:17px;padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--sub);font-size:12px;font-weight:620;line-height:1.5;}
+  .rec-admin-note{margin:2px 0 14px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--field-border));color:var(--sub);font-size:12px;font-weight:600;line-height:1.55;}
+  .rec-admin-note code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--field);padding:1px 5px;border-radius:5px;color:var(--text);}
+  .rec-admin-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .rec-admin-btn{padding:9px 13px;border-radius:11px;border:1px solid var(--field-border);background:var(--surface);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;transition:border-color .15s,color .15s;}
+  .rec-admin-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .rec-admin-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+  .rec-admin-btn.primary:hover{color:var(--on-accent);filter:brightness(1.03);}
+  .rec-admin-ctrls{display:flex;flex-direction:column;gap:4px;flex:none;}
+  .rec-ic{width:30px;height:23px;border-radius:8px;border:1px solid var(--field-border);background:var(--surface);color:var(--sub);font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .rec-ic:hover{border-color:var(--accent);color:var(--accent);}
+  .rec-ic.danger:hover{border-color:#EF5A63;color:#EF5A63;}
+  .rec-empty{padding:26px 8px;text-align:center;color:var(--sub);font-size:13px;font-weight:600;}
+  .rec-overlay{z-index:62;}
+  .rec-title-row{display:flex;gap:10px;}
+  .rec-emoji-input{width:66px;flex:none;text-align:center;font-size:22px;padding:10px;}
+  .rec-export-area{width:100%;height:230px;resize:vertical;border-radius:13px;border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;padding:13px 15px;margin-bottom:14px;outline:none;}
+  .rec-export-area:focus{border-color:var(--accent);}
+  .rec-export-actions{display:flex;gap:10px;}
+  .rec-export-actions .save-btn{width:auto;flex:1;}
+  .rec-export-actions .chip-clear{flex:none;}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
   button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px;}
 
@@ -413,6 +476,34 @@
     {id:'tidy',category:'life',emoji:'🧹',title:'책상 10분 정리',why:'작업 공간을 초기화해 다음 집중을 쉽게 시작해요.',time:'19:30',priority:'low',memo:'쓰레기, 제자리, 내일 필요한 물건 순서로 정리'},
     {id:'expense',category:'life',emoji:'💳',title:'오늘 지출 기록하기',why:'하루 단위로 확인하면 밀리지 않고 소비 흐름이 보여요.',time:'22:10',priority:'low',memo:'금액과 용도만 간단히 기록'}
   ];
+  var REC_CATEGORIES = [['health','건강'],['growth','성장'],['life','생활']];
+  var activeRecs = ROUTINE_RECOMMENDATIONS.slice();   // deployed list shown to users (replaced by recommendations.json)
+  var LS_ADMIN_RECS = 'todayTodo.adminRecs.v1';
+
+  // owner (curation) gate — open the editor with  ?admin=<key>  or  #admin=<key>.
+  // Only the key's hash is stored here, never the key itself. To change the key, compute
+  // cyrb53('yourNewKey') (see README) and replace ADMIN_HASH below.
+  var ADMIN_HASH = 5975751887984290;
+  function cyrb53(str, seed){
+    seed = seed || 0;
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++){
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  function adminKeyValid(){
+    try {
+      var k = null;
+      try { k = new URLSearchParams(location.search).get('admin'); } catch (_) {}
+      if (!k && location.hash){ var m = /(?:^#|[#&])admin=([^&]+)/.exec(location.hash); if (m) k = decodeURIComponent(m[1]); }
+      return !!k && cyrb53(String(k)) === ADMIN_HASH;
+    } catch (_) { return false; }
+  }
 
   // ---------- date helpers ----------
   function keyOf(y, m, d){ return y + '-' + (m + 1) + '-' + d; }          // m is 0-based
@@ -457,6 +548,10 @@
     _recommendAnim: false,
     _focusRecommend: false,
     showStats: false,
+    isAdmin: false,          // owner curation mode (?admin in URL)
+    adminDraft: null,        // owner's working copy of recommendations
+    recEditor: null,         // recommendation being added/edited
+    showRecExport: false,
     comboCount: 0,
     _lastCompletionAt: 0,
     _comboTimer: null,
@@ -1017,29 +1112,189 @@
     });
   }
 
+  // ---------- owner-curated recommendations ----------
+  function currentRecs(){ return (state.isAdmin && state.adminDraft) ? state.adminDraft : activeRecs; }
+  function validRec(r){ return !!(r && typeof r === 'object' && r.title); }
+  function normalizeRec(r, i){
+    r = r || {};
+    return {
+      id: r.id ? String(r.id) : ('rec-' + Date.now() + '-' + i),
+      category: (['health','growth','life'].indexOf(r.category) !== -1) ? r.category : 'life',
+      emoji: r.emoji ? String(r.emoji) : '✨',
+      title: String(r.title || '').trim() || '새 추천',
+      why: String(r.why || '').trim(),
+      time: r.time ? String(r.time) : '',
+      priority: (['high','medium','low'].indexOf(r.priority) !== -1) ? r.priority : 'medium',
+      memo: String(r.memo || '').trim()
+    };
+  }
+  function ensureAdminDraft(){
+    if (!state.adminDraft){
+      var draft = null;
+      try { var raw = localStorage.getItem(LS_ADMIN_RECS); if (raw){ var arr = JSON.parse(raw); if (Array.isArray(arr)) draft = arr.map(normalizeRec); } } catch (_) {}
+      state.adminDraft = draft || activeRecs.map(function(r, i){ return normalizeRec(r, i); });
+    }
+    return state.adminDraft;
+  }
+  function persistAdminDraft(){ try { localStorage.setItem(LS_ADMIN_RECS, JSON.stringify(state.adminDraft || [])); } catch (_) {} }
+  function loadDeployedRecs(){
+    try {
+      fetch('recommendations.json', {cache:'no-store'}).then(function(res){ return res.ok ? res.json() : null; }).then(function(data){
+        if (Array.isArray(data) && data.length){
+          activeRecs = data.filter(validRec).map(normalizeRec);
+          if (state.showRecommendations && !(state.isAdmin && state.adminDraft)) render();
+        }
+      }).catch(function(){});
+    } catch (_) {}
+  }
+  function openRecEditor(index){
+    var src = (index == null) ? {category:'life', emoji:'✨', title:'', why:'', time:'', priority:'medium', memo:''} : ensureAdminDraft()[index];
+    if (!src) return;
+    state.recEditor = {index:(index == null ? null : index), id:(src.id || null), category:src.category, emoji:src.emoji, title:src.title, why:src.why, time:src.time, priority:src.priority, memo:src.memo};
+    render();
+  }
+  function closeRecEditor(){ state.recEditor = null; render(); }
+  function saveRecEditor(){
+    var e = state.recEditor; if (!e) return;
+    ensureAdminDraft();
+    var rec = normalizeRec({id:e.id, category:e.category, emoji:e.emoji, title:e.title, why:e.why, time:e.time, priority:e.priority, memo:e.memo}, state.adminDraft.length);
+    if (e.index == null) state.adminDraft.push(rec); else state.adminDraft[e.index] = rec;
+    persistAdminDraft(); state.recEditor = null; render(); showToast('추천을 저장했어요');
+  }
+  function deleteRec(index){
+    ensureAdminDraft();
+    if (index < 0 || index >= state.adminDraft.length) return;
+    state.adminDraft.splice(index, 1); persistAdminDraft(); state.recEditor = null; render(); showToast('추천을 삭제했어요');
+  }
+  function moveRec(index, dir){
+    ensureAdminDraft();
+    var to = index + (dir === 'up' ? -1 : 1);
+    if (to < 0 || to >= state.adminDraft.length) return;
+    var tmp = state.adminDraft[index]; state.adminDraft[index] = state.adminDraft[to]; state.adminDraft[to] = tmp;
+    persistAdminDraft(); render();
+  }
+  function resetAdminDraft(){
+    state.adminDraft = activeRecs.map(function(r, i){ return normalizeRec(r, i); });
+    persistAdminDraft(); render(); showToast('배포본 추천을 불러왔어요');
+  }
+  function recExportJson(){ return JSON.stringify((state.adminDraft || []).map(function(r, i){ return normalizeRec(r, i); }), null, 2); }
+  function copyRecJson(){
+    var text = recExportJson();
+    function fallback(){
+      var ta = root.querySelector('.rec-export-area');
+      if (ta){ ta.focus(); ta.select(); try { document.execCommand('copy'); showToast('recommendations.json을 복사했어요'); } catch (e) { showToast('복사 실패 — 직접 선택해 복사해 주세요'); } }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ showToast('recommendations.json을 복사했어요'); }, fallback);
+      else fallback();
+    } catch (_) { fallback(); }
+  }
+  function downloadRecJson(){
+    try {
+      var blob = new Blob([recExportJson()], {type:'application/json'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = 'recommendations.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      showToast('recommendations.json을 다운로드했어요');
+    } catch (_) { showToast('다운로드에 실패했어요'); }
+  }
+
   function buildRecommendations(){
     if (!state.showRecommendations) return '';
+    var admin = state.isAdmin;
+    if (admin) ensureAdminDraft();
     var filter = state.recommendationFilter || 'all';
     var filters = RECOMMEND_FILTERS.map(function(item){
       return '<button class="recommend-filter' + (filter === item[0] ? ' sel' : '') + '" data-action="set-recommend-filter" data-filter="' + item[0] + '">' + item[1] + '</button>';
     }).join('');
-    var visible = ROUTINE_RECOMMENDATIONS.filter(function(item){ return filter === 'all' || item.category === filter; });
+    var recs = currentRecs();
+    var visible = recs.filter(function(item){ return filter === 'all' || item.category === filter; });
     var cards = visible.map(function(item, i){
+      var idx = recs.indexOf(item);
       var added = recommendationAdded(item);
+      var timeChip = item.time ? '<span class="recommend-chip">' + fmtTime(item.time) + '</span>' : '';
+      var controls = admin
+        ? ('<div class="rec-admin-ctrls">' +
+            '<button class="rec-ic" data-action="admin-move-rec" data-index="' + idx + '" data-dir="up" aria-label="위로 이동">▲</button>' +
+            '<button class="rec-ic" data-action="admin-move-rec" data-index="' + idx + '" data-dir="down" aria-label="아래로 이동">▼</button>' +
+            '<button class="rec-ic" data-action="admin-edit-rec" data-index="' + idx + '" aria-label="편집">✎</button>' +
+            '<button class="rec-ic danger" data-action="admin-del-rec" data-index="' + idx + '" aria-label="삭제">✕</button>' +
+          '</div>')
+        : ('<button class="recommend-add' + (added ? ' added' : '') + '" data-action="add-recommendation" data-recommendation="' + esc(item.id) + '"' + (added ? ' disabled aria-disabled="true"' : '') + '>' + (added ? '추가됨' : '+ 추가') + '</button>');
       return '<article class="recommend-card" style="animation-delay:' + (i * .045) + 's">' +
-        '<div class="recommend-emoji" aria-hidden="true">' + item.emoji + '</div>' +
+        '<div class="recommend-emoji" aria-hidden="true">' + esc(item.emoji || '✨') + '</div>' +
         '<div class="recommend-copy"><div class="recommend-name">' + esc(item.title) + '</div><div class="recommend-why">' + esc(item.why) + '</div>' +
-          '<div class="recommend-meta"><span class="recommend-chip">매일</span><span class="recommend-chip">' + fmtTime(item.time) + '</span><span class="recommend-chip">' + PRIO_LABEL[item.priority] + '</span></div></div>' +
-        '<button class="recommend-add' + (added ? ' added' : '') + '" data-action="add-recommendation" data-recommendation="' + item.id + '"' + (added ? ' disabled aria-disabled="true"' : '') + '>' + (added ? '추가됨' : '+ 추가') + '</button>' +
+          '<div class="recommend-meta"><span class="recommend-chip">매일</span>' + timeChip + '<span class="recommend-chip">' + PRIO_LABEL[item.priority] + '</span></div></div>' +
+        controls +
       '</article>';
     }).join('');
-    return '<aside class="recommend-panel"' + (state._recommendAnim ? '' : ' style="animation:none"') + ' role="dialog" aria-modal="true" aria-label="일일 루틴 추천">' +
-      '<div class="recommend-scroll"><div class="recommend-head"><div><div class="recommend-eyebrow">Daily routine picks</div><div class="recommend-title">오늘부터 가볍게</div><div class="recommend-sub">꾸준히 체크하기 좋은 루틴을 골라<br>내 오늘 목록에 바로 추가해 보세요.</div></div>' +
+    if (!visible.length) cards = '<div class="rec-empty">이 분류에 추천이 없어요.' + (admin ? ' “+ 새 추천”으로 추가해 보세요.' : '') + '</div>';
+
+    var adminNote = admin ? '<div class="rec-admin-note"><b>관리자 모드</b> · 편집 후 <b>JSON 내보내기</b>로 받은 <code>recommendations.json</code>을 저장소에 커밋·재배포하면 모든 사용자에게 반영돼요. 이 편집은 이 브라우저에만 임시 저장됩니다.</div>' : '';
+    var adminBar = admin ? ('<div class="rec-admin-bar">' +
+        '<button class="rec-admin-btn primary" data-action="admin-add-rec">+ 새 추천</button>' +
+        '<button class="rec-admin-btn" data-action="open-rec-export">JSON 내보내기</button>' +
+        '<button class="rec-admin-btn" data-action="reset-admin-draft">배포본 불러오기</button>' +
+      '</div>') : '';
+    var eyebrow = admin ? 'Recommendation editor' : 'Daily routine picks';
+    var heading = admin ? '추천 일정 관리' : '오늘부터 가볍게';
+    var subline = admin ? '사용자에게 보여줄 추천 루틴을 직접 구성하고 내보내세요.' : '꾸준히 체크하기 좋은 루틴을 골라<br>내 오늘 목록에 바로 추가해 보세요.';
+    var tip = admin ? '' : '<div class="recommend-tip">추천 항목은 선택한 날짜부터 매일 반복되는 루틴으로 추가됩니다. 시간과 중요도는 추가 후 자유롭게 편집할 수 있어요.</div>';
+
+    return '<aside class="recommend-panel"' + (state._recommendAnim ? '' : ' style="animation:none"') + ' role="dialog" aria-modal="true" aria-label="' + (admin ? '추천 일정 관리' : '일일 루틴 추천') + '">' +
+      '<div class="recommend-scroll"><div class="recommend-head"><div><div class="recommend-eyebrow">' + eyebrow + '</div><div class="recommend-title">' + heading + '</div><div class="recommend-sub">' + subline + '</div></div>' +
         '<button class="recommend-close" data-action="close-recommendations" aria-label="추천 화면 닫기"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div>' +
+        adminNote +
         '<div class="recommend-filters" aria-label="추천 종류">' + filters + '</div>' +
+        adminBar +
         '<div class="recommend-list">' + cards + '</div>' +
-        '<div class="recommend-tip">추천 항목은 선택한 날짜부터 매일 반복되는 루틴으로 추가됩니다. 시간과 중요도는 추가 후 자유롭게 편집할 수 있어요.</div>' +
+        tip +
       '</div></aside>';
+  }
+
+  function buildRecEditor(){
+    if (!state.recEditor) return '';
+    var e = state.recEditor;
+    var cats = REC_CATEGORIES.map(function(c){
+      return '<button class="mtab' + (e.category === c[0] ? ' sel' : '') + '" data-action="set-rec-cat" data-cat="' + c[0] + '">' + c[1] + '</button>';
+    }).join('');
+    var prios = [['high','높음'],['medium','보통'],['low','낮음']].map(function(p){
+      var acc = prioColor(p[0]); var s = e.priority === p[0];
+      var st = s ? ('border:1.5px solid ' + acc + ';background:' + acc + '26;color:' + acc + ';') : ('border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);');
+      return '<button class="prio-btn" data-action="set-rec-prio" data-prio="' + p[0] + '" style="' + st + '">' + mascotHtml(p[0]) + p[1] + '</button>';
+    }).join('');
+    var timeRow = '<div class="cond-row" style="margin-bottom:20px">' +
+      '<input class="num-input time-input" data-field="rec-time" type="time" value="' + esc(e.time || '') + '">' +
+      (e.time ? '<button class="chip-clear" data-action="clear-rec-time">지우기</button>' : '<span class="helper">미설정</span>') + '</div>';
+    return '<div class="overlay rec-overlay" data-action="close-rec-editor">' +
+      '<div class="modal" data-action="stop" style="animation:slideUp .3s cubic-bezier(.22,1,.36,1);">' +
+        '<div class="modal-head"><div class="modal-title">' + (e.index == null ? '새 추천 추가' : '추천 편집') + '</div>' +
+          '<button class="modal-close" data-action="close-rec-editor" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div>' +
+        '<div class="field-label">이모지 · 제목</div>' +
+        '<div class="rec-title-row"><input class="text-input rec-emoji-input" data-field="rec-emoji" maxlength="4" value="' + esc(e.emoji || '') + '" aria-label="이모지"><input class="text-input" data-field="rec-title" placeholder="예: 아침 스트레칭 10분" value="' + esc(e.title || '') + '"></div>' +
+        '<div class="field-label">설명</div>' +
+        '<textarea class="text-area" data-field="rec-why" placeholder="이 루틴을 추천하는 이유를 적어주세요">' + esc(e.why || '') + '</textarea>' +
+        '<div class="field-label">분류</div><div class="modal-tabs">' + cats + '</div>' +
+        '<div class="field-label">추천 시간 (선택)</div>' + timeRow +
+        '<div class="field-label">중요도</div><div class="prio-row">' + prios + '</div>' +
+        '<div class="field-label">기본 메모 (선택)</div>' +
+        '<textarea class="text-area" data-field="rec-memo" placeholder="사용자가 추가할 때 함께 들어갈 메모">' + esc(e.memo || '') + '</textarea>' +
+        '<button class="save-btn" data-action="save-rec-editor">저장하기</button>' +
+        (e.index == null ? '' : '<button class="delete-btn" data-action="admin-del-rec" data-index="' + e.index + '">삭제하기</button>') +
+      '</div></div>';
+  }
+
+  function buildRecExport(){
+    if (!state.showRecExport) return '';
+    return '<div class="overlay rec-overlay" data-action="close-rec-export">' +
+      '<div class="modal" data-action="stop" style="animation:slideUp .3s cubic-bezier(.22,1,.36,1);">' +
+        '<div class="modal-head"><div class="modal-title">recommendations.json 내보내기</div>' +
+          '<button class="modal-close" data-action="close-rec-export" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div>' +
+        '<div class="rec-admin-note" style="margin-bottom:14px">아래 내용을 저장소 루트의 <code>recommendations.json</code>으로 저장(또는 다운로드)한 뒤 커밋·재배포하면 모든 사용자에게 반영돼요.</div>' +
+        '<textarea class="rec-export-area" readonly onclick="this.select()">' + esc(recExportJson()) + '</textarea>' +
+        '<div class="rec-export-actions"><button class="save-btn" data-action="copy-rec-json">복사</button><button class="chip-clear" data-action="download-rec-json">파일 다운로드</button></div>' +
+      '</div></div>';
   }
 
   function buildThemePicker(){
@@ -1086,6 +1341,8 @@
       buildModal() +
       buildStats() +
       buildRecommendations() +
+      buildRecEditor() +
+      buildRecExport() +
       buildThemePicker() +
     '</div>';
     root.innerHTML = html;
@@ -1507,12 +1764,14 @@
     if (state.showRecommendations){
       state._recommendAnim = true; state._focusRecommend = true;
       state.showModal = false; state.draft = null; state.showCal = false; state.showStats = false; state.showSortMenu = false; state.showThemePicker = false;
+    } else {
+      state.recEditor = null; state.showRecExport = false;
     }
     render();
   }
 
   function addRecommendation(recommendationId){
-    var rec = ROUTINE_RECOMMENDATIONS.find(function(item){ return item.id === recommendationId; });
+    var rec = currentRecs().find(function(item){ return item.id === recommendationId; });
     if (!rec || recommendationAdded(rec)) return;
     var newId = Date.now();
     while (state.tasks.some(function(task){ return task.id === newId; })) newId++;
@@ -1698,6 +1957,20 @@
       case 'close-recommendations': toggleRecommendations(false); break;
       case 'set-recommend-filter': state.recommendationFilter = el.getAttribute('data-filter') || 'all'; render(); break;
       case 'add-recommendation': addRecommendation(el.getAttribute('data-recommendation')); break;
+      case 'admin-add-rec': openRecEditor(null); break;
+      case 'admin-edit-rec': openRecEditor(Number(el.getAttribute('data-index'))); break;
+      case 'admin-del-rec': deleteRec(Number(el.getAttribute('data-index'))); break;
+      case 'admin-move-rec': moveRec(Number(el.getAttribute('data-index')), el.getAttribute('data-dir')); break;
+      case 'reset-admin-draft': resetAdminDraft(); break;
+      case 'open-rec-export': state.showRecExport = true; render(); break;
+      case 'close-rec-export': state.showRecExport = false; render(); break;
+      case 'copy-rec-json': copyRecJson(); break;
+      case 'download-rec-json': downloadRecJson(); break;
+      case 'save-rec-editor': saveRecEditor(); break;
+      case 'close-rec-editor': closeRecEditor(); break;
+      case 'set-rec-cat': if (state.recEditor){ state.recEditor.category = el.getAttribute('data-cat'); render(); } break;
+      case 'set-rec-prio': if (state.recEditor){ state.recEditor.priority = el.getAttribute('data-prio'); render(); } break;
+      case 'clear-rec-time': if (state.recEditor){ state.recEditor.time = ''; render(); } break;
       case 'open-new': openNew(); break;
       case 'toggle': toggle(Number(id)); break;
       case 'edit': edit(Number(id)); break;
@@ -1756,6 +2029,13 @@
     var f = el.getAttribute('data-field');
     if (f === 'newtab'){ state.newTabName = el.value; return; }
     if (f === 'edittab'){ state.editTabName = el.value; return; }
+    if (state.recEditor){
+      if (f === 'rec-emoji'){ state.recEditor.emoji = el.value; return; }
+      if (f === 'rec-title'){ state.recEditor.title = el.value; return; }
+      if (f === 'rec-why'){ state.recEditor.why = el.value; return; }
+      if (f === 'rec-time'){ state.recEditor.time = el.value; return; }
+      if (f === 'rec-memo'){ state.recEditor.memo = el.value; return; }
+    }
     if (!state.draft) return;
     if (f === 'title') state.draft.title = el.value;
     else if (f === 'memo') state.draft.memo = el.value;
@@ -1766,10 +2046,16 @@
   // the time picker needs a re-render so the "지우기 / 미설정" affordance updates
   root.addEventListener('change', function(e){
     var el = e.target.closest('[data-field="time"]');
-    if (el && state.draft){ state.draft.time = el.value; render(); }
+    if (el && state.draft){ state.draft.time = el.value; render(); return; }
+    var re = e.target.closest('[data-field="rec-time"]');
+    if (re && state.recEditor){ state.recEditor.time = re.value; render(); }
   });
 
   root.addEventListener('keydown', function(e){
+    var rt = e.target.closest('[data-field="rec-title"]');
+    if (rt && e.key === 'Enter'){ e.preventDefault(); saveRecEditor(); return; }
+    if (e.key === 'Escape' && state.recEditor){ e.preventDefault(); closeRecEditor(); return; }
+    if (e.key === 'Escape' && state.showRecExport){ e.preventDefault(); state.showRecExport = false; render(); return; }
     if (e.key === 'Escape' && state.showRecommendations){ e.preventDefault(); toggleRecommendations(false); return; }
     if (e.key === 'Escape' && state.showStats){ e.preventDefault(); state.showStats = false; render(); return; }
     var nt = e.target.closest('[data-field="newtab"]');
@@ -1830,9 +2116,78 @@
     if (state.editingTab && !e.target.closest('.tab-add-wrap') && !e.target.closest('[data-tab-name]')){ cancelEditTab(); return; }
   });
 
+  // ---------- roaming buddy (walks / runs / dances across the list area) ----------
+  var roamer = null, roamLastTs = 0;
+  function pickRoamState(){
+    var r = Math.random();
+    if (r < 0.52) return 'walk';
+    if (r < 0.72) return 'run';
+    if (r < 0.93) return 'dance';
+    return 'idle';
+  }
+  function scheduleRoamState(now){
+    var s = pickRoamState(), dur;
+    if (s === 'walk') dur = 2600 + Math.random() * 3400;
+    else if (s === 'run') dur = 1100 + Math.random() * 1400;
+    else if (s === 'dance') dur = 1900 + Math.random() * 2100;
+    else dur = 900 + Math.random() * 1300;
+    roamer.state = s;
+    roamer.speed = s === 'run' ? 90 : (s === 'walk' ? 37 : 0);
+    roamer.until = now + dur;
+    roamer.el.className = 'roam-mascot is-' + s;
+    if ((s === 'walk' || s === 'run') && Math.random() < 0.4) roamer.dir *= -1;
+  }
+  function roamTick(ts){
+    if (!roamer) return;
+    if (!roamLastTs) roamLastTs = ts;
+    var dt = Math.min(60, ts - roamLastTs) / 1000; roamLastTs = ts;
+    var paused = state.showModal || state.showRecommendations || state.showStats;
+    var region = root.querySelector('.list') || root.querySelector('.empty') || root.querySelector('.wrap');
+    if (paused || !region){
+      roamer.el.style.opacity = '0';
+      if (ts >= roamer.until) scheduleRoamState(ts);
+      requestAnimationFrame(roamTick); return;
+    }
+    var rect = region.getBoundingClientRect();
+    var minX = rect.left + 4, maxX = rect.right - roamer.w - 4;
+    if (maxX < minX) maxX = minX;
+    var baseY = Math.min(rect.bottom - 12, window.innerHeight - 26);
+    baseY = Math.max(baseY, rect.top + 8);
+    roamer.y = baseY - 30;
+    if (roamer.state === 'walk' || roamer.state === 'run'){
+      roamer.x += roamer.dir * roamer.speed * dt;
+      if (roamer.x <= minX){ roamer.x = minX; roamer.dir = 1; }
+      else if (roamer.x >= maxX){ roamer.x = maxX; roamer.dir = -1; }
+    } else {
+      if (roamer.x < minX) roamer.x = minX;
+      else if (roamer.x > maxX) roamer.x = maxX;
+    }
+    roamer.el.style.opacity = '1';
+    roamer.el.style.transform = 'translate3d(' + Math.round(roamer.x) + 'px,' + Math.round(roamer.y) + 'px,0) scaleX(' + roamer.dir + ')';
+    if (ts >= roamer.until) scheduleRoamState(ts);
+    requestAnimationFrame(roamTick);
+  }
+  function initRoamer(){
+    if (roamer || !motionAllowed()) return;
+    var el = document.createElement('div');
+    el.className = 'roam-mascot is-walk';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<span class="roam-shadow"></span><span class="roam-inner">' +
+      '<span class="roam-arm left"></span><span class="roam-arm right"></span>' +
+      '<span class="roam-body"><span class="roam-eye left"></span><span class="roam-eye right"></span><span class="roam-cheek left"></span><span class="roam-cheek right"></span><span class="roam-mouth"></span></span>' +
+      '<span class="roam-foot left"></span><span class="roam-foot right"></span>' +
+    '</span>';
+    document.body.appendChild(el);
+    roamer = { el:el, x:80, y:0, dir:1, state:'walk', speed:37, until:0, w:30 };
+    requestAnimationFrame(roamTick);
+  }
+
   // ---------- init ----------
+  state.isAdmin = adminKeyValid();
   if (!load()) seed();
+  loadDeployedRecs();
   render();
+  initRoamer();
 })();
 </script>
 </body>
