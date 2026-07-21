@@ -27,6 +27,8 @@
   @keyframes energySweep { 0%{opacity:0;transform:translateX(-130%) skewX(-18deg)} 28%{opacity:.9} 100%{opacity:0;transform:translateX(230%) skewX(-18deg)} }
   @keyframes statsRise { from{transform:scaleY(.04);opacity:.25} to{transform:scaleY(1);opacity:1} }
   @keyframes finaleFlash { 0%,100%{opacity:0} 12%{opacity:.75} 30%{opacity:.08} 48%{opacity:.35} 70%{opacity:0} }
+  @keyframes recommendSlide { from{transform:translateX(104%)} to{transform:translateX(0)} }
+  @keyframes recommendCardIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
 
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -36,7 +38,8 @@
   .app{min-height:100vh;background:var(--bg);color:var(--text);
     font-family:'Pretendard',system-ui,-apple-system,'Segoe UI',sans-serif;
     transition:background .35s ease,color .35s ease;}
-  .wrap{position:relative;max-width:680px;margin:0 auto;padding:34px 34px 72px;}
+  .wrap{position:relative;max-width:680px;margin:0 auto;padding:34px 34px 72px;transition:transform .42s cubic-bezier(.22,1,.36,1),filter .3s ease;}
+  .app[data-rec-open="1"] .wrap{transform:translateX(max(-180px,-14vw));pointer-events:none;user-select:none;filter:saturate(.82) brightness(.98);}
 
   /* header */
   .header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
@@ -57,6 +60,11 @@
   .add-btn{width:52px;height:52px;border-radius:17px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--accent);flex:none;transition:transform .15s ease,filter .15s ease;}
   .add-btn:hover{transform:translateY(-2px);}
   .add-btn:active{transform:scale(.94);}
+  .action-stack{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;}
+  .recommend-trigger{width:52px;height:29px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--field-border));cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:4px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-family:inherit;font-size:11px;font-weight:850;transition:transform .15s,background .15s;}
+  .recommend-trigger:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--accent) 17%,var(--surface));}
+  .recommend-trigger[aria-expanded="true"]{background:var(--accent);color:var(--on-accent);}
 
   /* tabs */
   .tab-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;}
@@ -249,6 +257,32 @@
   .streak-score{font-size:12px;font-weight:900;color:#FF7A18;white-space:nowrap;}
   .stats-fab{position:relative;width:48px;height:48px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);color:var(--sub);box-shadow:0 8px 22px rgba(20,25,45,.16);transition:transform .15s,color .15s;}
   .stats-fab:hover{transform:translateY(-2px);color:var(--accent);}
+
+  /* daily routine recommendations */
+  .recommend-panel{position:fixed;inset:0 0 0 auto;z-index:56;width:clamp(420px,44vw,540px);height:100dvh;background:var(--bg);border-left:1px solid var(--border);
+    box-shadow:-30px 0 70px rgba(12,15,32,.22);animation:recommendSlide .46s cubic-bezier(.22,1,.36,1);overflow:hidden;}
+  .recommend-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:30px 28px 42px;}
+  .recommend-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px;}
+  .recommend-eyebrow{font-size:11.5px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .recommend-title{font-size:27px;font-weight:930;letter-spacing:-.045em;color:var(--text);}
+  .recommend-sub{font-size:13px;font-weight:580;line-height:1.55;color:var(--sub);margin-top:7px;}
+  .recommend-close{width:40px;height:40px;border-radius:13px;border:1px solid var(--field-border);background:var(--field);color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;}
+  .recommend-filters{display:flex;gap:8px;overflow-x:auto;padding:1px 0 16px;margin-bottom:2px;scrollbar-width:none;}
+  .recommend-filters::-webkit-scrollbar{display:none;}
+  .recommend-filter{flex:none;padding:8px 13px;border-radius:999px;border:1px solid var(--field-border);background:var(--surface);color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:780;cursor:pointer;}
+  .recommend-filter.sel{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+  .recommend-list{display:flex;flex-direction:column;gap:12px;}
+  .recommend-card{display:flex;align-items:center;gap:15px;padding:17px;border-radius:19px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);
+    animation:recommendCardIn .42s cubic-bezier(.22,1,.36,1) both;}
+  .recommend-emoji{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--accent) 12%,var(--field));font-size:24px;}
+  .recommend-copy{flex:1;min-width:0;}
+  .recommend-name{font-size:15.5px;font-weight:830;color:var(--text);letter-spacing:-.015em;}
+  .recommend-why{font-size:12.5px;font-weight:560;color:var(--sub);line-height:1.45;margin-top:4px;}
+  .recommend-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .recommend-chip{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--field);color:var(--sub);}
+  .recommend-add{min-width:70px;padding:10px 11px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:12px;font-weight:850;cursor:pointer;flex:none;}
+  .recommend-add.added{background:var(--field);color:var(--sub);border:1px solid var(--field-border);cursor:default;}
+  .recommend-tip{margin-top:17px;padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--sub);font-size:12px;font-weight:620;line-height:1.5;}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
   button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px;}
 
@@ -269,6 +303,16 @@
     .stats-grid{grid-template-columns:repeat(2,1fr);}
     .heatmap{gap:5px;}
     .perfect-title{top:18%;}
+  }
+
+  @media (max-width:900px){
+    .app[data-rec-open="1"] .wrap{transform:none;}
+    .recommend-panel{inset:0;width:100%;border-left:0;box-shadow:none;background:var(--bg);}
+    .recommend-scroll{padding:22px 18px 36px;}
+    .recommend-title{font-size:24px;}
+    .recommend-card{padding:15px 14px;gap:12px;}
+    .recommend-emoji{width:43px;height:43px;border-radius:13px;font-size:22px;}
+    .recommend-add{min-width:64px;padding:9px 10px;}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -323,6 +367,18 @@
   var SORT_LABEL = {manual:'기본순', priority:'중요도순', time:'시간순'};
   var RING_CIRC = 2 * Math.PI * 24; // ~150.8
   var LS_KEY = 'todayTodo.v2';
+  var RECOMMEND_FILTERS = [['all','전체'],['health','건강'],['growth','성장'],['life','생활']];
+  var ROUTINE_RECOMMENDATIONS = [
+    {id:'stretch',category:'health',emoji:'🧘',title:'아침 스트레칭 10분',why:'몸을 깨우고 하루의 첫 완료를 가볍게 만들어요.',time:'07:30',priority:'low',memo:'목·어깨·허리 중심으로 천천히 풀기'},
+    {id:'workout',category:'health',emoji:'🏃',title:'가벼운 운동 20분',why:'짧아도 매일 움직이는 리듬을 만드는 루틴이에요.',time:'18:30',priority:'medium',memo:'걷기, 홈트, 자전거 중 오늘 가능한 운동 선택'},
+    {id:'medicine',category:'health',emoji:'💊',title:'약·영양제 챙겨 먹기',why:'놓치기 쉬운 건강 습관을 매일 같은 시간에 확인해요.',time:'08:00',priority:'high',memo:'복용 지침과 정해진 시간을 확인하세요'},
+    {id:'read',category:'growth',emoji:'📚',title:'책 20분 읽기',why:'부담 없는 분량으로 독서 흐름을 꾸준히 이어가요.',time:'21:00',priority:'medium',memo:'읽은 페이지나 한 줄 감상을 메모하기'},
+    {id:'language',category:'growth',emoji:'🗣️',title:'외국어 15분 공부',why:'짧은 복습을 매일 반복하면 학습 공백이 줄어들어요.',time:'20:30',priority:'medium',memo:'단어 복습 또는 짧은 듣기 한 세트'},
+    {id:'journal',category:'growth',emoji:'✍️',title:'하루 3줄 기록하기',why:'오늘의 성취와 감정을 짧게 정리하는 마감 루틴이에요.',time:'22:00',priority:'low',memo:'잘한 일, 배운 점, 내일 할 일 한 줄씩'},
+    {id:'plan',category:'life',emoji:'🗓️',title:'내일 할 일 3개 정하기',why:'다음 날의 첫 결정을 미리 끝내 아침을 가볍게 해요.',time:'21:30',priority:'medium',memo:'가장 중요한 일부터 세 가지만 선택'},
+    {id:'tidy',category:'life',emoji:'🧹',title:'책상 10분 정리',why:'작업 공간을 초기화해 다음 집중을 쉽게 시작해요.',time:'19:30',priority:'low',memo:'쓰레기, 제자리, 내일 필요한 물건 순서로 정리'},
+    {id:'expense',category:'life',emoji:'💳',title:'오늘 지출 기록하기',why:'하루 단위로 확인하면 밀리지 않고 소비 흐름이 보여요.',time:'22:10',priority:'low',memo:'금액과 용도만 간단히 기록'}
+  ];
 
   // ---------- date helpers ----------
   function keyOf(y, m, d){ return y + '-' + (m + 1) + '-' + d; }          // m is 0-based
@@ -362,6 +418,10 @@
     viewM: new Date().getMonth(),
     theme: 'light',
     soundOn: true,
+    showRecommendations: false,
+    recommendationFilter: 'all',
+    _recommendAnim: false,
+    _focusRecommend: false,
     showStats: false,
     comboCount: 0,
     _lastCompletionAt: 0,
@@ -573,6 +633,7 @@
     s.setProperty('--field-border', t.fieldBorder);
     s.setProperty('--ring-track', t.ringTrack);
     s.setProperty('--pop', t.pop);
+    s.setProperty('--shadow', t.shadow);
     s.setProperty('--on-accent', neon() ? '#0B0A14' : '#fff');
     document.body.style.background = t.bg;
   }
@@ -611,9 +672,12 @@
           '<div class="prog-count"><span class="prog-big" data-progress-count>' + done + '</span>/' + total + ' 완료</div>' +
           '<div class="prog-sub">' + cheer + '</div>' +
         '</div>' +
-        '<button class="add-btn" data-action="open-new" style="box-shadow:' + addGlow + '" aria-label="새 할 일 추가">' +
-          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg>' +
-        '</button>' +
+        '<div class="action-stack">' +
+          '<button class="add-btn" data-action="open-new" style="box-shadow:' + addGlow + '" aria-label="새 할 일 추가">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg>' +
+          '</button>' +
+          '<button class="recommend-trigger" data-action="toggle-recommendations" aria-expanded="' + state.showRecommendations + '" aria-label="일일 루틴 추천 열기"><span aria-hidden="true">✦</span> 추천</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
   }
@@ -902,6 +966,37 @@
     '</div>';
   }
 
+  function recommendationAdded(rec){
+    return state.tasks.some(function(task){
+      return task.recommendationId === rec.id || (task.title === rec.title && task.repeat && task.repeat.mode === 'daily');
+    });
+  }
+
+  function buildRecommendations(){
+    if (!state.showRecommendations) return '';
+    var filter = state.recommendationFilter || 'all';
+    var filters = RECOMMEND_FILTERS.map(function(item){
+      return '<button class="recommend-filter' + (filter === item[0] ? ' sel' : '') + '" data-action="set-recommend-filter" data-filter="' + item[0] + '">' + item[1] + '</button>';
+    }).join('');
+    var visible = ROUTINE_RECOMMENDATIONS.filter(function(item){ return filter === 'all' || item.category === filter; });
+    var cards = visible.map(function(item, i){
+      var added = recommendationAdded(item);
+      return '<article class="recommend-card" style="animation-delay:' + (i * .045) + 's">' +
+        '<div class="recommend-emoji" aria-hidden="true">' + item.emoji + '</div>' +
+        '<div class="recommend-copy"><div class="recommend-name">' + esc(item.title) + '</div><div class="recommend-why">' + esc(item.why) + '</div>' +
+          '<div class="recommend-meta"><span class="recommend-chip">매일</span><span class="recommend-chip">' + fmtTime(item.time) + '</span><span class="recommend-chip">' + PRIO_LABEL[item.priority] + '</span></div></div>' +
+        '<button class="recommend-add' + (added ? ' added' : '') + '" data-action="add-recommendation" data-recommendation="' + item.id + '"' + (added ? ' disabled aria-disabled="true"' : '') + '>' + (added ? '추가됨' : '+ 추가') + '</button>' +
+      '</article>';
+    }).join('');
+    return '<aside class="recommend-panel"' + (state._recommendAnim ? '' : ' style="animation:none"') + ' role="dialog" aria-modal="true" aria-label="일일 루틴 추천">' +
+      '<div class="recommend-scroll"><div class="recommend-head"><div><div class="recommend-eyebrow">Daily routine picks</div><div class="recommend-title">오늘부터 가볍게</div><div class="recommend-sub">꾸준히 체크하기 좋은 루틴을 골라<br>내 오늘 목록에 바로 추가해 보세요.</div></div>' +
+        '<button class="recommend-close" data-action="close-recommendations" aria-label="추천 화면 닫기"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div>' +
+        '<div class="recommend-filters" aria-label="추천 종류">' + filters + '</div>' +
+        '<div class="recommend-list">' + cards + '</div>' +
+        '<div class="recommend-tip">추천 항목은 선택한 날짜부터 매일 반복되는 루틴으로 추가됩니다. 시간과 중요도는 추가 후 자유롭게 편집할 수 있어요.</div>' +
+      '</div></aside>';
+  }
+
   function buildThemePicker(){
     var items = [['light','라이트'],['dark','다크'],['diary','다이어리'],['neon','네온'],['neonPastel','네온 파스텔']];
     var pop = '';
@@ -935,7 +1030,7 @@
   function render(){
     applyThemeVars();
     var list = activeTasks(state.selectedKey);
-    var html = '<div class="app" data-neon="' + (neon() ? '1' : '0') + '">' +
+    var html = '<div class="app" data-neon="' + (neon() ? '1' : '0') + '" data-rec-open="' + (state.showRecommendations ? '1' : '0') + '">' +
       '<div class="wrap">' +
         buildHeader(list) +
         buildTabBar() +
@@ -945,11 +1040,14 @@
       '</div>' +
       buildModal() +
       buildStats() +
+      buildRecommendations() +
       buildThemePicker() +
     '</div>';
     root.innerHTML = html;
+    document.body.style.overflow = state.showRecommendations ? 'hidden' : '';
     state._calAnim = false;
     state._modalAnim = false;
+    state._recommendAnim = false;
 
     if (state._focusTitle){
       state._focusTitle = false;
@@ -965,6 +1063,10 @@
       state._focusEditTab = false;
       var eti = root.querySelector('[data-field="edittab"]');
       if (eti){ eti.focus(); eti.select(); }
+    }
+    if (state._focusRecommend){
+      state._focusRecommend = false;
+      var rclose = root.querySelector('.recommend-close'); if (rclose) rclose.focus();
     }
   }
 
@@ -1319,6 +1421,66 @@
   }
 
   // ---------- actions ----------
+  var completionRenderTimer = null;
+  var pendingSettleIds = [];
+
+  function previewCompletedCard(id, acc, done, total, newPct, allComplete){
+    var btn = root.querySelector('[data-check="' + id + '"]');
+    if (btn){
+      btn.disabled = true;
+      btn.style.background = acc; btn.style.borderColor = acc;
+      btn.style.boxShadow = neon() ? ('0 0 16px ' + acc + ',0 0 5px ' + acc) : 'none';
+      var mark = btn.querySelector('svg');
+      if (mark){ mark.style.opacity = '1'; mark.style.transform = 'scale(1)'; }
+      if (motionAllowed()) btn.style.animation = 'pop .55s ease';
+    }
+    var card = root.querySelector('[data-card="' + id + '"]');
+    if (card){
+      var title = card.querySelector('.title');
+      if (title){ title.style.textDecoration = 'line-through'; title.style.textDecorationThickness = '1.5px'; title.style.color = 'var(--sub)'; }
+      setTimeout(function(){ if (card.isConnected) card.style.opacity = '.58'; }, motionAllowed() ? 520 : 0);
+    }
+    var count = root.querySelector('[data-progress-count]'); if (count) count.textContent = done;
+    var ringPct = root.querySelector('.ring-pct'); if (ringPct) ringPct.textContent = Math.round(newPct * 100) + '%';
+    var ring = root.querySelector('[data-progress-ring]'); if (ring) ring.setAttribute('aria-valuenow', Math.round(newPct * 100));
+    var cheer = root.querySelector('.prog-sub'); if (cheer && allComplete) cheer.textContent = '전부 완료! 🎉';
+    animateProgress(total ? (done - 1) / total : 0, newPct, allComplete);
+  }
+
+  function scheduleCompletionSettle(id){
+    if (pendingSettleIds.indexOf(id) === -1) pendingSettleIds.push(id);
+    if (completionRenderTimer) clearTimeout(completionRenderTimer);
+    completionRenderTimer = setTimeout(function(){
+      completionRenderTimer = null;
+      var ids = pendingSettleIds.slice(); pendingSettleIds = [];
+      render(); ids.forEach(function(taskId){ animateCard(taskId, false); });
+    }, motionAllowed() ? 880 : 0);
+  }
+
+  function toggleRecommendations(force){
+    state.showRecommendations = typeof force === 'boolean' ? force : !state.showRecommendations;
+    if (state.showRecommendations){
+      state._recommendAnim = true; state._focusRecommend = true;
+      state.showModal = false; state.draft = null; state.showCal = false; state.showStats = false; state.showSortMenu = false; state.showThemePicker = false;
+    }
+    render();
+  }
+
+  function addRecommendation(recommendationId){
+    var rec = ROUTINE_RECOMMENDATIONS.find(function(item){ return item.id === recommendationId; });
+    if (!rec || recommendationAdded(rec)) return;
+    var newId = Date.now();
+    while (state.tasks.some(function(task){ return task.id === newId; })) newId++;
+    state.tasks.push({
+      id:newId, title:rec.title, memo:rec.memo || '', time:rec.time || '', priority:rec.priority,
+      tabId:state.activeTab === 'all' ? null : state.activeTab,
+      repeat:{mode:'daily'}, startKey:state.selectedKey, recommendationId:rec.id
+    });
+    save(); render(); playSound('save');
+    showToast(rec.title + ' 루틴을 추가했어요.');
+    announce(rec.title + ' 루틴을 매일 반복으로 추가했어요.');
+  }
+
   function toggle(id){
     var key = state.selectedKey;
     var beforeList = activeTasks(key);
@@ -1332,17 +1494,12 @@
     var newPct = afterList.length ? afterDone / afterList.length : 0;
     var allComplete = willDone && afterList.length > 0 && afterDone === afterList.length;
     save();
-    render();
-
-    var btn = root.querySelector('[data-check="' + id + '"]');
-    if (btn && motionAllowed()) btn.style.animation = 'pop .55s ease';
-    animateProgress(oldPct, newPct, allComplete);
-    animateCard(id, false);
     if (willDone){
       var combo = registerCombo();
       var task = state.tasks.find(function(t){ return t.id === id; });
       var acc = prioColor(task.priority);
       var wrap = root.querySelector('[data-check-wrap="' + id + '"]');
+      previewCompletedCard(id, acc, afterDone, afterList.length, newPct, allComplete);
       if (wrap) spawnEnergyBurst(wrap, acc);
       if (neon()){
         var card = root.querySelector('[data-card="' + id + '"]');
@@ -1356,15 +1513,19 @@
       } else {
         playRichSound('complete', combo); announce('할 일을 완료했어요.');
       }
+      scheduleCompletionSettle(id);
     } else {
+      if (completionRenderTimer){ clearTimeout(completionRenderTimer); completionRenderTimer = null; }
+      pendingSettleIds = [];
       state.comboCount = 0; state._lastCompletionAt = 0;
       if (state._comboTimer) clearTimeout(state._comboTimer);
+      render(); animateProgress(oldPct, newPct, false); animateCard(id, false);
       playSound('undo'); announce('완료 표시를 취소했어요.');
     }
   }
 
   function openNew(){
-    state.showModal = true; state.showCal = false; state._modalAnim = true; state._focusTitle = true;
+    state.showModal = true; state.showRecommendations = false; state.showCal = false; state._modalAnim = true; state._focusTitle = true;
     state.draft = {id:null, title:'', memo:'', time:'', mode:'none', days:[], date:1, n:3, priority:'medium',
                    tabId:(state.activeTab === 'all' ? null : state.activeTab)};
     render();
@@ -1397,7 +1558,7 @@
     var tabId = d.tabId || null;
     if (d.id){
       state.tasks = state.tasks.map(function(t){
-        return t.id === d.id ? {id:t.id, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, tabId:tabId, startKey:t.startKey} : t;
+        return t.id === d.id ? {id:t.id, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, tabId:tabId, startKey:t.startKey, recommendationId:t.recommendationId || null} : t;
       });
     } else {
       state.tasks.push({id:savedId, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, tabId:tabId, startKey:state.selectedKey});
@@ -1488,6 +1649,10 @@
         state.viewM++; if (state.viewM > 11){ state.viewM = 0; state.viewY++; } render(); break;
       case 'pick-date':
         state.selectedKey = el.getAttribute('data-key'); state.showCal = false; render(); break;
+      case 'toggle-recommendations': toggleRecommendations(); break;
+      case 'close-recommendations': toggleRecommendations(false); break;
+      case 'set-recommend-filter': state.recommendationFilter = el.getAttribute('data-filter') || 'all'; render(); break;
+      case 'add-recommendation': addRecommendation(el.getAttribute('data-recommendation')); break;
       case 'open-new': openNew(); break;
       case 'toggle': toggle(Number(id)); break;
       case 'edit': edit(Number(id)); break;
@@ -1560,6 +1725,7 @@
   });
 
   root.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && state.showRecommendations){ e.preventDefault(); toggleRecommendations(false); return; }
     if (e.key === 'Escape' && state.showStats){ e.preventDefault(); state.showStats = false; render(); return; }
     var nt = e.target.closest('[data-field="newtab"]');
     if (nt){
