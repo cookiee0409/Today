@@ -29,6 +29,12 @@
   @keyframes finaleFlash { 0%,100%{opacity:0} 12%{opacity:.75} 30%{opacity:.08} 48%{opacity:.35} 70%{opacity:0} }
   @keyframes recommendSlide { from{transform:translateX(104%)} to{transform:translateX(0)} }
   @keyframes recommendCardIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
+  @keyframes mascotCheer { 0%,100%{transform:translateY(0)} 42%{transform:translateY(-3px)} 58%{transform:translateY(-3px)} }
+  @keyframes mascotArmLeft { 0%,100%{transform:rotate(-34deg)} 50%{transform:rotate(-70deg)} }
+  @keyframes mascotArmRight { 0%,100%{transform:rotate(34deg)} 50%{transform:rotate(70deg)} }
+  @keyframes sproutCheer { 0%,100%{transform:rotate(-18deg)} 50%{transform:rotate(14deg)} }
+  @keyframes pomCheer { 0%,100%{transform:scale(.9) rotate(0)} 50%{transform:scale(1.18) rotate(18deg)} }
+  @keyframes flagCheer { 0%,100%{transform:skewY(0)} 50%{transform:skewY(-12deg) translateX(1px)} }
 
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -39,7 +45,7 @@
     font-family:'Pretendard',system-ui,-apple-system,'Segoe UI',sans-serif;
     transition:background .35s ease,color .35s ease;}
   .wrap{position:relative;max-width:680px;margin:0 auto;padding:34px 34px 72px;transition:transform .42s cubic-bezier(.22,1,.36,1),filter .3s ease;}
-  .app[data-rec-open="1"] .wrap{transform:translateX(max(-180px,-14vw));pointer-events:none;user-select:none;filter:saturate(.82) brightness(.98);}
+  .app[data-rec-open="1"] .wrap{pointer-events:none;user-select:none;filter:saturate(.82) brightness(.98);}
 
   /* header */
   .header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
@@ -115,6 +121,34 @@
   .streak{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,122,24,.15);color:#FF7A18;}
   .card-right{display:flex;align-items:center;gap:8px;flex:none;}
   .badge{font-size:12px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border-radius:999px;white-space:nowrap;}
+  .priority-mascot{--m-main:#65D8B0;--m-dark:#23936F;--m-light:#D9FFF0;position:relative;width:32px;height:34px;display:inline-block;flex:none;
+    image-rendering:pixelated;filter:drop-shadow(0 3px 0 color-mix(in srgb,var(--m-dark) 28%,transparent));animation:mascotCheer 1.65s ease-in-out infinite;}
+  .priority-mascot .mascot-body{position:absolute;left:5px;top:12px;width:22px;height:18px;background:var(--m-main);clip-path:polygon(18% 0,82% 0,82% 16%,100% 16%,100% 84%,82% 84%,82% 100%,18% 100%,18% 84%,0 84%,0 16%,18% 16%);}
+  .priority-mascot .mascot-eye{position:absolute;top:5px;width:3px;height:4px;background:#243044;}
+  .priority-mascot .mascot-eye.left{left:5px}.priority-mascot .mascot-eye.right{right:5px}
+  .priority-mascot .mascot-mouth{position:absolute;left:9px;top:11px;width:5px;height:3px;border:2px solid #243044;border-top:0;}
+  .priority-mascot .mascot-cheek{position:absolute;top:10px;width:3px;height:2px;background:color-mix(in srgb,var(--m-light) 72%,transparent);}
+  .priority-mascot .mascot-cheek.left{left:2px}.priority-mascot .mascot-cheek.right{right:2px}
+  .priority-mascot .mascot-arm{position:absolute;top:14px;width:4px;height:12px;background:var(--m-main);transform-origin:50% 92%;}
+  .priority-mascot .mascot-arm.left{left:3px;animation:mascotArmLeft .78s ease-in-out infinite}.priority-mascot .mascot-arm.right{right:3px;animation:mascotArmRight .78s ease-in-out infinite;}
+  .priority-mascot .mascot-foot{position:absolute;top:29px;width:7px;height:4px;background:var(--m-dark);}
+  .priority-mascot .mascot-foot.left{left:7px}.priority-mascot .mascot-foot.right{right:7px}
+  .priority-mascot .mascot-extra{position:absolute;display:block;}
+  .mascot-low{--m-main:#64D8AE;--m-dark:#258E70;--m-light:#D7FFEF;animation-delay:-.2s;}
+  .mascot-low .extra-a{left:11px;top:5px;width:9px;height:6px;background:var(--m-main);clip-path:polygon(0 0,100% 0,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%);transform-origin:75% 100%;animation:sproutCheer 1s ease-in-out infinite;}
+  .mascot-low .extra-b{left:18px;top:3px;width:7px;height:6px;background:var(--m-light);clip-path:polygon(0 33%,33% 33%,33% 0,100% 0,100% 67%,67% 67%,67% 100%,0 100%);}
+  .mascot-medium{--m-main:#FFC94D;--m-dark:#D48618;--m-light:#FFF1A6;animation-delay:-.5s;}
+  .mascot-medium .mascot-body{top:11px;background:var(--m-main);}
+  .mascot-medium .extra-a,.mascot-medium .extra-b{top:5px;width:7px;height:7px;background:var(--m-light);box-shadow:3px 0 var(--m-main),0 3px var(--m-main),3px 3px var(--m-light);animation:pomCheer .62s steps(2,end) infinite;}
+  .mascot-medium .extra-a{left:0}.mascot-medium .extra-b{right:3px;animation-delay:-.3s;}
+  .mascot-medium .extra-c{left:8px;top:11px;width:16px;height:3px;background:var(--m-dark);}
+  .mascot-high{--m-main:#FF667E;--m-dark:#C92F55;--m-light:#FFD0D9;animation-delay:-.8s;}
+  .mascot-high .mascot-body{top:13px;}
+  .mascot-high .extra-a{right:2px;top:1px;width:3px;height:23px;background:var(--m-dark);}
+  .mascot-high .extra-b{right:-4px;top:1px;width:10px;height:8px;background:var(--m-main);clip-path:polygon(0 0,100% 0,75% 50%,100% 100%,0 100%);transform-origin:left center;animation:flagCheer .7s steps(2,end) infinite;}
+  .mascot-high .extra-c{left:9px;top:6px;width:14px;height:8px;background:var(--m-main);clip-path:polygon(0 100%,0 50%,21% 50%,21% 0,43% 0,43% 38%,64% 38%,64% 0,86% 0,86% 50%,100% 50%,100% 100%);}
+  .mascot-high .extra-d{left:7px;top:14px;width:18px;height:3px;background:var(--m-light);}
+  .prio-btn .priority-mascot{scale:.74;margin:-5px -4px;}
   .edit-btn{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;transition:background .15s;}
   .edit-btn:hover{background:var(--field);}
 
@@ -724,6 +758,16 @@
     '</div></div>';
   }
 
+  function mascotHtml(priority){
+    var cheer = priority === 'high' ? '깃발을 흔드는 중요도 높음 응원대장' : (priority === 'medium' ? '폼폼을 흔드는 중요도 보통 응원단' : '새싹을 흔드는 중요도 낮음 응원단');
+    return '<span class="priority-mascot mascot-' + priority + '" role="img" aria-label="' + cheer + '">' +
+      '<span class="mascot-arm left"></span><span class="mascot-arm right"></span>' +
+      '<span class="mascot-body"><span class="mascot-eye left"></span><span class="mascot-eye right"></span><span class="mascot-mouth"></span><span class="mascot-cheek left"></span><span class="mascot-cheek right"></span></span>' +
+      '<span class="mascot-foot left"></span><span class="mascot-foot right"></span>' +
+      '<span class="mascot-extra extra-a"></span><span class="mascot-extra extra-b"></span><span class="mascot-extra extra-c"></span><span class="mascot-extra extra-d"></span>' +
+    '</span>';
+  }
+
   function buildCard(task){
     var t = THEMES[state.theme], N = neon();
     var acc = prioColor(task.priority);
@@ -783,6 +827,7 @@
         '<div class="meta-row">' + timeChip + repeatChip + streakChip + '</div>' +
       '</div>' +
       '<div class="card-right">' +
+        mascotHtml(task.priority) +
         '<span class="badge" style="' + badgeStyle + '">' + PRIO_LABEL[task.priority] + '</span>' +
         '<button class="edit-btn" data-action="edit" data-id="' + task.id + '" style="color:' + subColor + '" aria-label="편집">' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2 2 0 000-3l-1-1a2 2 0 00-3 0L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
@@ -886,7 +931,7 @@
       var st = s ? ('border:1.5px solid ' + acc + ';background:' + acc + '26;color:' + acc + ';')
                  : ('border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);');
       return '<button class="prio-btn" data-action="set-prio" data-prio="' + p[0] + '" style="' + st + '">' +
-        '<span class="prio-dot" style="background:' + acc + '"></span>' + p[1] + '</button>';
+        mascotHtml(p[0]) + p[1] + '</button>';
     }).join('');
 
     var timeRow = '<div class="cond-row" style="margin-bottom:20px">' +
