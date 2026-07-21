@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 할일 · Today's To-Do</title>
+<link rel="preconnect" href="https://fastly.jsdelivr.net">
+<link href="https://fastly.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+  /* ---- keyframes (copied verbatim from the design reference) ---- */
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.32)} 70%{transform:scale(.88)} 100%{transform:scale(1)} }
+  @keyframes confettiFly { 0%{transform:translate(-50%,-50%) rotate(0); opacity:1} 100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); opacity:0} }
+  @keyframes ringPulse { 0%{transform:translate(-50%,-50%) scale(.2); opacity:.95} 100%{transform:translate(-50%,-50%) scale(3.8); opacity:0} }
+  @keyframes sparkle { 0%{transform:translate(-50%,-50%) scale(0) rotate(0); opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.5) rotate(200deg); opacity:0} }
+  @keyframes neonFlash { 0%{box-shadow:0 0 0 rgba(0,0,0,0)} 28%{box-shadow:0 0 30px var(--gl), inset 0 0 22px var(--gl)} 100%{box-shadow:0 0 0 rgba(0,0,0,0)} }
+  @keyframes slideUp { from{transform:translateY(24px); opacity:0} to{transform:translateY(0); opacity:1} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes popIn { from{transform:translateY(-8px) scale(.96); opacity:0} to{transform:translateY(0) scale(1); opacity:1} }
+  @keyframes cardSettle { 0%{transform:translateY(-10px) scale(.985)} 55%{transform:translateY(2px) scale(1.008)} 100%{transform:translateY(0) scale(1)} }
+  @keyframes cardArrive { 0%{transform:translateY(18px) scale(.97);opacity:0} 65%{transform:translateY(-3px) scale(1.01);opacity:1} 100%{transform:translateY(0) scale(1);opacity:1} }
+  @keyframes ringBounce { 0%{transform:scale(1)} 45%{transform:scale(1.12)} 75%{transform:scale(.96)} 100%{transform:scale(1)} }
+  @keyframes toastIn { 0%{transform:translate(-50%,14px) scale(.96);opacity:0} 18%,78%{transform:translate(-50%,0) scale(1);opacity:1} 100%{transform:translate(-50%,-8px) scale(.98);opacity:0} }
+  @keyframes haloBloom { 0%{transform:translate(-50%,-50%) scale(.15);opacity:.72} 100%{transform:translate(-50%,-50%) scale(5);opacity:0} }
+  @keyframes soundPing { 0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 38%,transparent)} 100%{box-shadow:0 0 0 13px transparent} }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);}
+  ::selection{background:var(--accent);color:var(--on-accent)}
+
+  .app{min-height:100vh;background:var(--bg);color:var(--text);
+    font-family:'Pretendard',system-ui,-apple-system,'Segoe UI',sans-serif;
+    transition:background .35s ease,color .35s ease;}
+  .wrap{position:relative;max-width:680px;margin:0 auto;padding:34px 34px 72px;}
+
+  /* header */
+  .header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+  .h-left{display:flex;flex-direction:column;gap:6px;}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--accent);text-transform:uppercase;}
+  .app[data-neon="1"] .eyebrow{text-shadow:0 0 10px var(--accent);}
+  .date-btn{display:flex;align-items:center;gap:8px;padding:0;border:none;background:transparent;cursor:pointer;}
+  .date-text{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--text);line-height:1.1;}
+  .cal-icon{color:var(--sub);}
+  .day-text{font-size:14px;font-weight:600;color:var(--sub);}
+  .h-right{display:flex;align-items:center;gap:16px;}
+  .ring-wrap{position:relative;width:60px;height:60px;flex:none;}
+  .ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--text);}
+  .prog{display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+  .prog-count{font-size:14px;font-weight:600;color:var(--sub);}
+  .prog-big{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.02em;}
+  .prog-sub{font-size:11.5px;font-weight:500;color:var(--sub);}
+  .add-btn{width:52px;height:52px;border-radius:17px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--accent);flex:none;transition:transform .15s ease,filter .15s ease;}
+  .add-btn:hover{transform:translateY(-2px);}
+  .add-btn:active{transform:scale(.94);}
+
+  /* tabs */
+  .tab-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;}
+  .tab-bar::-webkit-scrollbar{height:0;}
+  .tab{flex:none;display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:12px;font-size:13.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);white-space:nowrap;transition:background .15s,color .15s,border-color .15s;}
+  .tab:hover{color:var(--text);}
+  .tab.sel{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+  .tab.sel:hover{color:var(--on-accent);}
+  .tab[draggable="true"]{cursor:grab;}
+  .tab[draggable="true"]:active{cursor:grabbing;}
+  .tab-del{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:14px;line-height:1;background:rgba(0,0,0,.16);}
+  .tab-add{flex:none;width:36px;height:36px;border-radius:11px;border:1.5px dashed var(--field-border);background:transparent;color:var(--sub);font-size:20px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+  .tab-add:hover{border-color:var(--accent);color:var(--accent);}
+  .tab-add-wrap{flex:none;display:inline-flex;align-items:center;gap:6px;}
+  .tab-input{width:120px;padding:8px 12px;border-radius:11px;font-size:13.5px;font-weight:600;border:1.5px solid var(--accent);background:var(--field);color:var(--text);font-family:inherit;outline:none;}
+  .tab-confirm{flex:none;width:36px;height:36px;border-radius:11px;border:none;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700;cursor:pointer;}
+
+  /* sort control */
+  .sort-row{display:flex;justify-content:flex-end;margin:0 0 14px;}
+  .sort-wrap{position:relative;}
+  .sort-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .sort-btn:hover{color:var(--text);}
+  .sort-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:26;min-width:132px;background:var(--pop);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(20,25,45,.24);animation:popIn .14s ease;}
+  .sort-item{display:block;width:100%;text-align:left;padding:9px 11px;border-radius:9px;border:none;background:transparent;color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .sort-item:hover{background:var(--field);}
+  .sort-item.sel{color:var(--accent);font-weight:800;}
+  .menu-backdrop{position:fixed;inset:0;z-index:24;}
+  .theme-backdrop{position:fixed;inset:0;z-index:39;}
+
+  /* task list */
+  .list{display:flex;flex-direction:column;gap:13px;}
+  .card{display:flex;align-items:center;gap:16px;position:relative;overflow:visible;padding:20px 24px;border-radius:20px;
+    transition:opacity .45s ease,box-shadow .45s ease,background .5s ease,transform .18s ease;}
+  .card:hover{transform:translateY(-1px);}
+  .card.draggable{cursor:grab;}
+  .card.draggable:active{cursor:grabbing;}
+  .card .check,.card .edit-btn{cursor:pointer;}
+  .check-wrap{position:relative;flex:none;}
+  .check{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;padding:0;
+    transition:background .25s,border-color .25s,box-shadow .25s;}
+  .check:active{transform:scale(.9);}
+  .card-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  .title{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35;word-break:break-word;transition:color .4s ease;}
+  .memo{font-size:13.5px;font-weight:500;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
+  .meta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .meta-item{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;}
+  .meta-item svg{flex:none;}
+  .streak{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,122,24,.15);color:#FF7A18;}
+  .card-right{display:flex;align-items:center;gap:8px;flex:none;}
+  .badge{font-size:12px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border-radius:999px;white-space:nowrap;}
+  .edit-btn{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;transition:background .15s;}
+  .edit-btn:hover{background:var(--field);}
+
+  .empty{text-align:center;padding:54px 20px;color:var(--sub);}
+  .empty-emoji{font-size:40px;margin-bottom:10px;}
+  .empty-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:5px;}
+  .empty-sub{font-size:13.5px;font-weight:500;color:var(--sub);}
+
+  /* calendar popover */
+  .cal-backdrop{position:fixed;inset:0;z-index:20;}
+  .cal-pop{position:absolute;top:112px;left:34px;z-index:25;width:296px;background:var(--pop);border:1px solid var(--border);
+    border-radius:18px;padding:16px;box-shadow:0 18px 44px rgba(20,25,45,.28);animation:popIn .18s ease;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .cal-nav{width:32px;height:32px;border-radius:9px;border:none;cursor:pointer;background:var(--field);color:var(--text);font-size:20px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;}
+  .cal-month{font-size:15.5px;font-weight:800;color:var(--text);letter-spacing:-.01em;}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+  .cal-cell{position:relative;height:36px;border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;background:transparent;color:var(--text);border:1.5px solid transparent;}
+  .cal-cell:hover{background:var(--field);}
+  .cal-dot{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(12,10,24,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;}
+  .modal{width:100%;max-width:440px;background:var(--surface);border-radius:24px;padding:30px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:92vh;overflow-y:auto;}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+  .modal-title{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--text);}
+  .modal-close{width:34px;height:34px;border-radius:10px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--field);color:var(--sub);}
+  .modal-date{font-size:13px;font-weight:700;color:var(--accent);background:var(--field);padding:9px 13px;border-radius:10px;margin-bottom:20px;display:inline-block;}
+  .field-label{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:10px;margin-top:2px;}
+  .text-input{width:100%;padding:14px 16px;border-radius:13px;font-size:15px;font-weight:500;margin-bottom:20px;
+    border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:inherit;outline:none;}
+  .text-input:focus{border-color:var(--accent);}
+  .text-area{width:100%;min-height:66px;resize:vertical;padding:13px 16px;border-radius:13px;font-size:14.5px;font-weight:500;line-height:1.5;margin-bottom:20px;
+    border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:inherit;outline:none;}
+  .text-area:focus{border-color:var(--accent);}
+  .num-input{width:76px;padding:11px 12px;border-radius:11px;font-size:15px;font-weight:600;text-align:center;
+    border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:inherit;outline:none;}
+  .num-input:focus{border-color:var(--accent);}
+  .time-input{width:140px;text-align:left;}
+  .chip-clear{padding:11px 14px;border-radius:11px;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .modal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+  .mtab{padding:9px 14px;border-radius:11px;font-size:13.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);font-family:inherit;transition:all .15s;}
+  .mtab.sel{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .chip{padding:11px 12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;
+    border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);transition:all .15s ease;font-family:inherit;}
+  .chip.sel{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+  .chip-full{width:100%;margin-bottom:10px;}
+  .weekday-row{display:flex;gap:8px;margin-bottom:14px;}
+  .wd-btn{flex:1;height:42px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;
+    border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);transition:all .15s ease;font-family:inherit;}
+  .wd-btn.sel{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+  .cond-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .helper{font-size:14.5px;font-weight:600;color:var(--sub);}
+  .prio-row{display:flex;gap:10px;margin-bottom:26px;}
+  .prio-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:12px;font-size:14.5px;font-weight:700;cursor:pointer;transition:all .15s ease;font-family:inherit;}
+  .prio-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .save-btn{width:100%;padding:16px;border-radius:14px;border:none;cursor:pointer;font-size:16px;font-weight:800;letter-spacing:-.01em;background:var(--accent);color:var(--on-accent);font-family:inherit;}
+  .delete-btn{width:100%;padding:13px;margin-top:12px;border-radius:14px;border:1.5px solid var(--field-border);cursor:pointer;font-size:14.5px;font-weight:700;background:transparent;color:#EF5A63;font-family:inherit;}
+  .delete-btn:hover{background:rgba(239,90,99,.08);}
+
+  /* theme picker */
+  .theme-fab{position:fixed;left:20px;bottom:20px;z-index:40;width:48px;height:48px;border-radius:14px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);
+    color:var(--sub);box-shadow:0 8px 22px rgba(20,25,45,.16);transition:transform .15s;}
+  .theme-fab:hover{transform:translateY(-2px);}
+  .theme-pop{position:fixed;left:20px;bottom:78px;z-index:41;width:210px;background:var(--pop);border:1px solid var(--border);
+    border-radius:16px;padding:8px;box-shadow:0 18px 44px rgba(20,25,45,.28);animation:popIn .16s ease;}
+  .theme-item{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:11px;cursor:pointer;border:none;width:100%;
+    background:transparent;color:var(--text);font-size:14px;font-weight:600;font-family:inherit;text-align:left;transition:background .12s;}
+  .theme-item:hover{background:var(--field);}
+  .theme-swatch{width:20px;height:20px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);}
+  .theme-check{margin-left:auto;color:var(--accent);font-weight:800;}
+
+  /* feedback controls + milestone feedback */
+  .utility-dock{position:fixed;left:20px;bottom:20px;z-index:40;display:flex;align-items:center;gap:10px;}
+  .theme-fab{position:relative;left:auto;bottom:auto;}
+  .sound-fab{position:relative;width:48px;height:48px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    background:var(--surface);border:1px solid var(--border);color:var(--sub);box-shadow:0 8px 22px rgba(20,25,45,.16);transition:transform .15s,color .15s,background .15s;}
+  .sound-fab:hover{transform:translateY(-2px);color:var(--accent);}
+  .sound-fab.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));}
+  .sound-fab.ping{animation:soundPing .42s ease-out;}
+  .feedback-toast{position:fixed;left:50%;bottom:28px;z-index:90;max-width:calc(100vw - 40px);padding:12px 17px;border-radius:999px;
+    background:var(--text);color:var(--bg);box-shadow:0 12px 34px rgba(0,0,0,.24);font-size:13.5px;font-weight:750;white-space:nowrap;
+    pointer-events:none;animation:toastIn 2.05s cubic-bezier(.22,1,.36,1) forwards;}
+  .feedback-toast.celebrate{background:var(--accent);color:var(--on-accent);box-shadow:0 12px 36px color-mix(in srgb,var(--accent) 38%,transparent);}
+  .celebration-layer{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden;}
+  .celebration-halo{position:fixed;width:54px;height:54px;border:3px solid var(--accent);border-radius:50%;box-shadow:0 0 28px var(--accent);
+    animation:haloBloom 1.15s ease-out forwards;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px;}
+
+  @media (max-width:560px){
+    .wrap{padding:20px 20px 72px;}
+    .date-text{font-size:23px;}
+    .list{gap:11px;}
+    .card{padding:16px 18px;gap:14px;}
+    .check{width:26px;height:26px;}
+    .title{font-size:15.5px;}
+    .cal-pop{top:96px;left:20px;}
+    .overlay{align-items:flex-end;padding:0;}
+    .modal{max-width:none;border-radius:26px 26px 0 0;padding:26px 22px 30px;}
+    .utility-dock{left:14px;bottom:14px;}
+    .feedback-toast{bottom:76px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+    .celebration-layer{display:none;}
+    .feedback-toast{animation:none!important;opacity:1;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+  "use strict";
+
+  // ---------- design tokens (lifted from the reference) ----------
+  var THEMES = {
+    light:      {accent:'#6C8BFF',bg:'#F3F5F9',surface:'#FFFFFF',text:'#1E2536',sub:'#8792A6',border:'#EEF1F7',shadow:'0 8px 26px rgba(35,45,70,.07)',ringTrack:'#ECEFF5',field:'#F6F8FB',fieldBorder:'#E7ECF3',pop:'#FFFFFF'},
+    dark:       {accent:'#7C97FF',bg:'#15171E',surface:'#1F2330',text:'#EDEFF5',sub:'#8A93A8',border:'#2C313F',shadow:'0 10px 30px rgba(0,0,0,.4)',ringTrack:'#2C313F',field:'#262B39',fieldBorder:'#333A4B',pop:'#1F2330'},
+    diary:      {accent:'#E0896E',bg:'#F5EAD6',surface:'#FFFCF4',text:'#5B4736',sub:'#A89279',border:'#EBDCC2',shadow:'0 8px 22px rgba(150,120,80,.14)',ringTrack:'#EBDCC2',field:'#FBF4E6',fieldBorder:'#E7D6BB',pop:'#FFFCF4'},
+    neon:       {accent:'#16F5C7',bg:'#08070F',surface:'#12101C',text:'#F3EEFF',sub:'#7E7699',border:'#241E38',shadow:'0 10px 34px rgba(0,0,0,.6)',ringTrack:'#241E38',field:'#1A1728',fieldBorder:'#2E2745',pop:'#12101C'},
+    neonPastel: {accent:'#9EF5D5',bg:'#1A1530',surface:'#251E40',text:'#F4EFFF',sub:'#A296C4',border:'#352C57',shadow:'0 10px 34px rgba(20,10,45,.5)',ringTrack:'#352C57',field:'#2B2350',fieldBorder:'#3D3468',pop:'#251E40'}
+  };
+  var PRIO_COLORS = {
+    neon:       {high:'#FF2D95',medium:'#FFD23F',low:'#16F5C7'},
+    neonPastel: {high:'#FF9EC4',medium:'#FFE59E',low:'#9EF5D5'},
+    _default:   {high:'#EF5A63',medium:'#E5972B',low:'#1FA98F'}
+  };
+  var CARD_GRAD = {
+    light:      {high:'linear-gradient(135deg,#FFF1F1,#FFE0E2)',medium:'linear-gradient(135deg,#FFF7E7,#FFEDCC)',low:'linear-gradient(135deg,#E7F8F3,#D2F1E8)'},
+    diary:      {high:'linear-gradient(135deg,#FBE6DD,#F5D2C6)',medium:'linear-gradient(135deg,#FBF0D6,#F4E2BB)',low:'linear-gradient(135deg,#E4F0DD,#D2E8C8)'},
+    dark:       {high:'linear-gradient(135deg,rgba(239,90,99,.22),rgba(239,90,99,.05)),#1F2330',medium:'linear-gradient(135deg,rgba(229,151,43,.22),rgba(229,151,43,.05)),#1F2330',low:'linear-gradient(135deg,rgba(31,169,143,.24),rgba(31,169,143,.06)),#1F2330'},
+    neon:       {high:'linear-gradient(135deg,rgba(255,45,149,.26),rgba(255,45,149,.02)),#12101C',medium:'linear-gradient(135deg,rgba(255,210,63,.24),rgba(255,210,63,.02)),#12101C',low:'linear-gradient(135deg,rgba(22,245,199,.24),rgba(22,245,199,.02)),#12101C'},
+    neonPastel: {high:'linear-gradient(135deg,rgba(255,158,196,.26),rgba(255,158,196,.05)),#251E40',medium:'linear-gradient(135deg,rgba(255,229,158,.24),rgba(255,229,158,.05)),#251E40',low:'linear-gradient(135deg,rgba(158,245,213,.26),rgba(158,245,213,.05)),#251E40'}
+  };
+  var BURST_PAL = {
+    light:['#EF5A63','#E5972B','#1FA98F','#6C8BFF','#FFC94D'],
+    dark:['#EF5A63','#E5972B','#1FA98F','#7C97FF','#FFC94D'],
+    diary:['#E0896E','#E7C56B','#8FC79B','#C89BE0'],
+    neon:['#FF2D95','#16F5C7','#FFD23F','#4DE1FF','#B14DFF'],
+    neonPastel:['#FF9EC4','#9EF5D5','#A9B8FF','#FFE59E','#D5A9FF']
+  };
+  var PRIO_LABEL = {high:'높음',medium:'보통',low:'낮음'};
+  var PRIO_RANK = {high:0, medium:1, low:2};
+  var WD = ['일','월','화','수','목','금','토'];
+  var WD_ORDER = ['월','화','수','목','금','토','일'];
+  var SORT_LABEL = {manual:'기본순', priority:'중요도순', time:'시간순'};
+  var RING_CIRC = 2 * Math.PI * 24; // ~150.8
+  var LS_KEY = 'todayTodo.v2';
+
+  // ---------- date helpers ----------
+  function keyOf(y, m, d){ return y + '-' + (m + 1) + '-' + d; }          // m is 0-based
+  function keyFromDate(dt){ return keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
+  function parseKey(k){ var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function dayDiff(aKey, bKey){ return Math.round((parseKey(bKey) - parseKey(aKey)) / 86400000); }
+  function todayKey(){ return keyFromDate(new Date()); }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmtTime(t){                                          // "18:30" -> "오후 6:30"
+    if (!t) return '';
+    var p = t.split(':'); var h = Number(p[0]), m = Number(p[1]);
+    if (isNaN(h) || isNaN(m)) return '';
+    var ap = h < 12 ? '오전' : '오후';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return ap + ' ' + h12 + ':' + (m < 10 ? '0' + m : m);
+  }
+
+  // ---------- state ----------
+  var state = {
+    tasks: [],
+    completions: {},          // { dateKey: { taskId: true } }
+    tabs: [],                 // [{id, name}] user-created; 'all' is a virtual tab
+    activeTab: 'all',
+    sortMode: 'manual',       // 'manual' | 'priority' | 'time'
+    addingTab: false,
+    newTabName: '',
+    editingTab: null,         // tab id being renamed
+    editTabName: '',
+    showSortMenu: false,
+    selectedKey: todayKey(),
+    viewY: new Date().getFullYear(),
+    viewM: new Date().getMonth(),
+    theme: 'light',
+    soundOn: true,
+    showModal: false,
+    draft: null,
+    showCal: false,
+    showThemePicker: false,
+    _modalAnim: false,
+    _calAnim: false,
+    _focusTitle: false,
+    _focusNewTab: false,
+    _focusEditTab: false,
+    _dragTask: null,
+    _dragTab: null
+  };
+
+  function neon(){ return state.theme === 'neon' || state.theme === 'neonPastel'; }
+  function prioColor(prio){ return (PRIO_COLORS[state.theme] || PRIO_COLORS._default)[prio]; }
+  function cardGrad(prio){ return (CARD_GRAD[state.theme] || CARD_GRAD.light)[prio]; }
+
+  // ---------- recurrence + completion logic ----------
+  function taskActiveOn(task, dateKey){
+    var diff = dayDiff(task.startKey, dateKey);
+    if (diff < 0) return false;                       // task hasn't started yet on this date
+    var r = task.repeat || {mode:'none'};
+    var dt = parseKey(dateKey);
+    if (r.mode === 'none')     return diff === 0;      // no repeat → only the day it was added
+    if (r.mode === 'daily')    return true;
+    if (r.mode === 'weekdays') return (r.days || []).indexOf(WD[dt.getDay()]) !== -1;
+    if (r.mode === 'date')     return dt.getDate() === (r.date || 1);
+    if (r.mode === 'interval') return diff % (r.n || 1) === 0;
+    return true;
+  }
+  function isDone(id, key){ return !!(state.completions[key] && state.completions[key][id]); }
+
+  function tabTasks(){
+    if (state.activeTab === 'all') return state.tasks;
+    return state.tasks.filter(function(t){ return (t.tabId || null) === state.activeTab; });
+  }
+  function activeTasks(dateKey){
+    var mode = state.sortMode;
+    var arr = [];
+    tabTasks().forEach(function(t, i){
+      if (taskActiveOn(t, dateKey)) arr.push({t:t, i:i, done:isDone(t.id, dateKey)});
+    });
+    // completed always sink; among the same done-state, apply the chosen sort
+    arr.sort(function(a, b){
+      if (a.done !== b.done) return a.done - b.done;
+      if (mode === 'priority'){
+        var d = PRIO_RANK[a.t.priority] - PRIO_RANK[b.t.priority];
+        if (d) return d; return a.i - b.i;
+      }
+      if (mode === 'time'){
+        var at = a.t.time || '99:99', bt = b.t.time || '99:99';
+        if (at < bt) return -1; if (at > bt) return 1; return a.i - b.i;
+      }
+      return a.i - b.i;                               // manual = underlying array order
+    });
+    return arr.map(function(x){ return x.t; });
+  }
+  function dateHasTasks(dateKey){
+    return tabTasks().some(function(t){ return taskActiveOn(t, dateKey); });
+  }
+
+  // consecutive completed occurrences ending at (or just before) uptoKey; repeat tasks only
+  function computeStreak(task, uptoKey){
+    var r = task.repeat;
+    if (!r || r.mode === 'none') return 0;
+    var count = 0, guard = 0, seenOcc = false;
+    var d = parseKey(uptoKey);
+    while (guard++ < 400){
+      var k = keyFromDate(d);
+      if (dayDiff(task.startKey, k) < 0) break;
+      if (taskActiveOn(task, k)){
+        var done = isDone(task.id, k);
+        if (!seenOcc){
+          seenOcc = true;
+          if (!done){ if (k !== uptoKey) break; /* else: today not done yet — grace */ }
+          else count++;
+        } else {
+          if (done) count++; else break;
+        }
+      }
+      d.setDate(d.getDate() - 1);
+    }
+    return count;
+  }
+
+  function repeatText(r){
+    if (!r) return '반복 없음';
+    if (r.mode === 'none')     return '반복 없음';
+    if (r.mode === 'daily')    return '매일';
+    if (r.mode === 'weekdays') return '매주 ' + (r.days || []).join('·');
+    if (r.mode === 'date')     return '매월 ' + r.date + '일';
+    if (r.mode === 'interval') return r.n + '일마다';
+    return '반복 없음';
+  }
+
+  // ---------- persistence ----------
+  function save(){
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        tasks: state.tasks, completions: state.completions, tabs: state.tabs, theme: state.theme, sortMode: state.sortMode, soundOn: state.soundOn
+      }));
+    } catch (e) {}
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw){
+        var d = JSON.parse(raw);
+        if (d && d.tasks){
+          state.tasks = d.tasks;
+          state.completions = d.completions || {};
+          state.tabs = d.tabs || [];
+          if (d.sortMode) state.sortMode = d.sortMode;
+          if (d.theme && THEMES[d.theme]) state.theme = d.theme;
+          if (typeof d.soundOn === 'boolean') state.soundOn = d.soundOn;
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+  function seed(){
+    var k = todayKey();
+    state.tabs = [{id:'t-work', name:'업무'}, {id:'t-life', name:'개인'}];
+    state.tasks = [
+      {id:1, title:'모닝 스트레칭 15분',         priority:'low',    tabId:'t-life', time:'07:30', repeat:{mode:'daily'},                          startKey:k},
+      {id:2, title:'프로젝트 기획안 초안 작성',   priority:'high',   tabId:'t-work', repeat:{mode:'weekdays', days:['월','수','금']}, startKey:k},
+      {id:3, title:'밀린 이메일 회신 정리',       priority:'medium', tabId:'t-work', repeat:{mode:'daily'},                          startKey:k},
+      {id:4, title:'점심 후 30분 산책',           priority:'low',    tabId:'t-life', time:'13:00', memo:'날씨 좋으면 근처 공원 한 바퀴',              repeat:{mode:'daily'},                          startKey:k},
+      {id:5, title:'디자인 시스템 컴포넌트 검토', priority:'high',   tabId:'t-work', repeat:{mode:'weekdays', days:['화','목']},      startKey:k},
+      {id:6, title:'주간 회고 노트 작성',         priority:'medium', tabId:'t-work', memo:'이번 주 배운 점 3가지와 다음 주 목표 정리', repeat:{mode:'interval', n:7},                  startKey:k},
+      {id:7, title:'영양제 챙겨 먹기',            priority:'low',    tabId:'t-life', time:'21:00', repeat:{mode:'daily'},                          startKey:k},
+      {id:8, title:'택배 수령',                   priority:'medium', tabId:'t-life', time:'18:00', memo:'경비실에 맡겨달라고 요청함',                 repeat:{mode:'none'},                           startKey:k}
+    ];
+    state.completions = {}; state.completions[k] = {1:true, 3:true, 7:true};
+  }
+
+  // ---------- rendering ----------
+  var root = document.getElementById('root');
+
+  function applyThemeVars(){
+    var t = THEMES[state.theme], s = document.documentElement.style;
+    s.setProperty('--accent', t.accent);
+    s.setProperty('--bg', t.bg);
+    s.setProperty('--surface', t.surface);
+    s.setProperty('--text', t.text);
+    s.setProperty('--sub', t.sub);
+    s.setProperty('--border', t.border);
+    s.setProperty('--field', t.field);
+    s.setProperty('--field-border', t.fieldBorder);
+    s.setProperty('--ring-track', t.ringTrack);
+    s.setProperty('--pop', t.pop);
+    s.setProperty('--on-accent', neon() ? '#0B0A14' : '#fff');
+    document.body.style.background = t.bg;
+  }
+
+  function buildHeader(list){
+    var t = THEMES[state.theme], N = neon();
+    var total = list.length, done = list.filter(function(x){ return isDone(x.id, state.selectedKey); }).length;
+    var pct = total ? done / total : 0;
+    var sel = parseKey(state.selectedKey);
+    var dateLabel = sel.getFullYear() + '년 ' + (sel.getMonth() + 1) + '월 ' + sel.getDate() + '일';
+    var dayLabel = WD[sel.getDay()] + '요일';
+    var cheer = total === 0 ? '새 할 일을 추가해요' : (pct >= 1 ? '전부 완료! 🎉' : '잘 하고 있어요 👏');
+    var arcFilter = N ? 'filter:drop-shadow(0 0 5px ' + t.accent + ');' : '';
+    var addGlow = N ? '0 0 22px ' + t.accent : '0 10px 22px ' + t.accent + '66';
+    var off = RING_CIRC * (1 - pct);
+
+    return '' +
+    '<div class="header">' +
+      '<div class="h-left">' +
+        '<div class="eyebrow">오늘의 할일</div>' +
+        '<button class="date-btn" data-action="toggle-cal">' +
+          '<span class="date-text">' + dateLabel + '</span>' +
+          '<svg class="cal-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"></rect><path d="M3 9h18M8 2.5v4M16 2.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>' +
+        '</button>' +
+        '<div class="day-text">' + dayLabel + '</div>' +
+      '</div>' +
+      '<div class="h-right">' +
+        '<div class="ring-wrap" data-progress-ring role="progressbar" aria-label="할 일 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct * 100) + '">' +
+          '<svg width="60" height="60" viewBox="0 0 60 60" style="transform:rotate(-90deg)">' +
+            '<circle cx="30" cy="30" r="24" fill="none" stroke="' + t.ringTrack + '" stroke-width="6.5"></circle>' +
+            '<circle data-progress-arc cx="30" cy="30" r="24" fill="none" stroke="' + t.accent + '" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="' + RING_CIRC + '" stroke-dashoffset="' + off + '" style="transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1);' + arcFilter + '"></circle>' +
+          '</svg>' +
+          '<div class="ring-pct">' + Math.round(pct * 100) + '%</div>' +
+        '</div>' +
+        '<div class="prog">' +
+          '<div class="prog-count"><span class="prog-big" data-progress-count>' + done + '</span>/' + total + ' 완료</div>' +
+          '<div class="prog-sub">' + cheer + '</div>' +
+        '</div>' +
+        '<button class="add-btn" data-action="open-new" style="box-shadow:' + addGlow + '" aria-label="새 할 일 추가">' +
+          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function tabChip(tb, sel){
+    if (state.editingTab === tb.id){
+      return '<span class="tab-add-wrap">' +
+        '<input class="tab-input" data-field="edittab" value="' + esc(state.editTabName || '') + '">' +
+        '<button class="tab-confirm" data-action="confirm-edit-tab" aria-label="이름 변경 확인">✓</button>' +
+      '</span>';
+    }
+    var del = sel ? '<span class="tab-del" data-action="delete-tab" data-tab="' + tb.id + '">×</span>' : '';
+    return '<button class="tab' + (sel ? ' sel' : '') + '" draggable="true" data-drag="tab" data-tab-name="1" data-action="set-tab" data-tab="' + tb.id + '" title="더블클릭하면 이름 변경, 드래그로 순서 변경">' + esc(tb.name) + del + '</button>';
+  }
+  function buildTabBar(){
+    var chips = '<button class="tab' + (state.activeTab === 'all' ? ' sel' : '') + '" data-action="set-tab" data-tab="all">전체</button>';
+    state.tabs.forEach(function(tb){ chips += tabChip(tb, state.activeTab === tb.id); });
+    var addPart;
+    if (state.addingTab){
+      addPart = '<span class="tab-add-wrap">' +
+        '<input class="tab-input" data-field="newtab" placeholder="탭 이름" value="' + esc(state.newTabName || '') + '">' +
+        '<button class="tab-confirm" data-action="confirm-tab" aria-label="탭 추가 확인">✓</button>' +
+      '</span>';
+    } else {
+      addPart = '<button class="tab-add" data-action="add-tab" aria-label="탭 추가">+</button>';
+    }
+    return '<div class="tab-bar">' + chips + addPart + '</div>';
+  }
+
+  function buildSortRow(){
+    var menu = '';
+    if (state.showSortMenu){
+      menu = '<div class="menu-backdrop" data-action="close-sort"></div>' +
+        '<div class="sort-menu" data-action="stop">' + ['manual','priority','time'].map(function(k){
+        return '<button class="sort-item' + (state.sortMode === k ? ' sel' : '') + '" data-action="set-sort" data-sort="' + k + '">' +
+          SORT_LABEL[k] + (state.sortMode === k ? '  ✓' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+    return '<div class="sort-row"><div class="sort-wrap">' +
+      '<button class="sort-btn" data-action="toggle-sort">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 4v16M7 20l-3-3M7 4l3 3M17 20V4M17 4l-3 3M17 20l3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
+        SORT_LABEL[state.sortMode] + ' ▾' +
+      '</button>' + menu +
+    '</div></div>';
+  }
+
+  function buildCard(task){
+    var t = THEMES[state.theme], N = neon();
+    var acc = prioColor(task.priority);
+    var done = isDone(task.id, state.selectedKey);
+
+    var bg = done ? t.surface : cardGrad(task.priority);
+    var border = '1px solid ' + (done ? t.border : (N ? acc + '55' : 'transparent'));
+    var shadow = done ? 'none' : (N ? ('0 0 20px ' + acc + '26, ' + t.shadow) : t.shadow);
+    var cardStyle = 'background:' + bg + ';border:' + border + ';box-shadow:' + shadow + ';opacity:' + (done ? .5 : 1) + ';';
+
+    var checkBorder = done ? acc : (N ? 'rgba(255,255,255,.30)' : (state.theme === 'dark' ? t.border : 'rgba(255,255,255,.9)'));
+    var checkBg = done ? acc : (N ? 'rgba(255,255,255,.06)' : (state.theme === 'dark' ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.55)'));
+    var checkShadow = done ? (N ? ('0 0 16px ' + acc + ', 0 0 5px ' + acc) : 'none') : (N ? ('0 0 8px ' + acc + '55') : '0 1px 3px rgba(0,0,0,.08)');
+    var checkStyle = 'border:2.4px solid ' + checkBorder + ';background:' + checkBg + ';box-shadow:' + checkShadow + ';';
+    var checkmarkStyle = 'opacity:' + (done ? 1 : 0) + ';transform:' + (done ? 'scale(1)' : 'scale(.5)') + ';transition:opacity .2s,transform .2s;';
+
+    var softTxt = N ? t.text : (state.theme === 'dark' ? t.text : '#3A2E28');
+    var softSub = N ? t.sub : (state.theme === 'dark' ? t.sub : 'rgba(70,55,45,.62)');
+    var titleColor = done ? t.sub : softTxt;
+    var titleShadow = (N && !done) ? ('0 0 10px ' + acc + '40') : 'none';
+    var titleStyle = 'color:' + titleColor + ';text-decoration:' + (done ? 'line-through' : 'none') + ';text-decoration-thickness:1.5px;text-shadow:' + titleShadow + ';';
+    var subColor = done ? t.sub : softSub;
+
+    var badgeBg = done ? t.field : acc;
+    var badgeColor = done ? t.sub : (N ? '#0B0A14' : '#fff');
+    var badgeShadow = (N && !done) ? ('0 0 12px ' + acc + '80') : 'none';
+    var badgeStyle = 'background:' + badgeBg + ';color:' + badgeColor + ';box-shadow:' + badgeShadow + ';';
+
+    var mode = (task.repeat && task.repeat.mode) || 'none';
+    var iconPath = (mode === 'none')
+      ? '<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="2"></rect><path d="M4 10h16M8 3v3M16 3v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>'
+      : '<path d="M4 9a8 8 0 0114-4m2 2V3m0 4h-4M20 15a8 8 0 01-14 4m-2-2v4m0-4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>';
+    var memoHtml = (task.memo && task.memo.trim())
+      ? '<div class="memo" style="color:' + subColor + '">' + esc(task.memo) + '</div>'
+      : '';
+
+    var timeChip = task.time
+      ? '<span class="meta-item" style="color:' + subColor + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"></circle><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>' + fmtTime(task.time) + '</span>'
+      : '';
+    var repeatChip = '<span class="meta-item" style="color:' + subColor + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none">' + iconPath + '</svg>' + esc(repeatText(task.repeat)) + '</span>';
+    var streak = computeStreak(task, state.selectedKey);
+    var streakChip = (mode !== 'none' && streak >= 1) ? '<span class="streak" title="연속 ' + streak + '회 달성">🔥 ' + streak + '</span>' : '';
+
+    var dragAttr = (state.sortMode === 'manual') ? ' draggable="true" data-drag="task"' : '';
+    var dragCls = (state.sortMode === 'manual') ? ' draggable' : '';
+
+    return '' +
+    '<div class="card' + dragCls + '" data-card="' + task.id + '" data-id="' + task.id + '"' + dragAttr + ' style="' + cardStyle + '">' +
+      '<div class="check-wrap" data-check-wrap="' + task.id + '">' +
+        '<button class="check" data-action="toggle" data-check="' + task.id + '" data-id="' + task.id + '" style="' + checkStyle + '" aria-label="완료 토글">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="' + checkmarkStyle + '"><path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="title" style="' + titleStyle + '">' + esc(task.title) + '</div>' +
+        memoHtml +
+        '<div class="meta-row">' + timeChip + repeatChip + streakChip + '</div>' +
+      '</div>' +
+      '<div class="card-right">' +
+        '<span class="badge" style="' + badgeStyle + '">' + PRIO_LABEL[task.priority] + '</span>' +
+        '<button class="edit-btn" data-action="edit" data-id="' + task.id + '" style="color:' + subColor + '" aria-label="편집">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2 2 0 000-3l-1-1a2 2 0 00-3 0L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildList(list){
+    if (list.length === 0){
+      return '<div class="empty">' +
+        '<div class="empty-emoji">🗓️</div>' +
+        '<div class="empty-title">이 날의 할 일이 없어요</div>' +
+        '<div class="empty-sub">우측 상단 + 버튼으로 추가해 보세요</div>' +
+      '</div>';
+    }
+    return '<div class="list">' + list.map(buildCard).join('') + '</div>';
+  }
+
+  function buildCalendar(){
+    if (!state.showCal) return '';
+    var t = THEMES[state.theme], N = neon();
+    var dow = WD.map(function(w, i){
+      var col = i === 0 ? '#EF5A63' : (i === 6 ? '#6C8BFF' : 'var(--sub)');
+      return '<div style="text-align:center;font-size:11px;font-weight:700;padding:4px 0;color:' + col + '">' + w + '</div>';
+    }).join('');
+
+    var first = new Date(state.viewY, state.viewM, 1).getDay();
+    var dim = new Date(state.viewY, state.viewM + 1, 0).getDate();
+    var tk = todayKey();
+    var cells = '';
+    var i;
+    for (i = 0; i < first; i++) cells += '<span class="cal-cell" style="visibility:hidden"></span>';
+    for (var d = 1; d <= dim; d++){
+      var key = keyOf(state.viewY, state.viewM, d);
+      var isSel = key === state.selectedKey, isTod = key === tk, has = dateHasTasks(key);
+      var bgc = isSel ? 'var(--accent)' : 'transparent';
+      var col = isSel ? 'var(--on-accent)' : 'var(--text)';
+      var bd = (isTod && !isSel) ? '1.5px solid var(--accent)' : '1.5px solid transparent';
+      var glow = (isSel && N) ? '0 0 14px ' + t.accent : 'none';
+      var fw = (isSel || isTod) ? 800 : 600;
+      var dotCol = isSel ? 'var(--on-accent)' : 'var(--accent)';
+      cells += '<button class="cal-cell" data-action="pick-date" data-key="' + key + '" ' +
+        'style="background:' + bgc + ';color:' + col + ';border:' + bd + ';box-shadow:' + glow + ';font-weight:' + fw + '">' + d +
+        '<span class="cal-dot" style="display:' + (has ? 'block' : 'none') + ';background:' + dotCol + '"></span></button>';
+    }
+
+    return '' +
+    '<div class="cal-backdrop" data-action="close-cal"></div>' +
+    '<div class="cal-pop"' + (state._calAnim ? '' : ' style="animation:none"') + ' data-action="stop">' +
+      '<div class="cal-head">' +
+        '<button class="cal-nav" data-action="prev-month">‹</button>' +
+        '<div class="cal-month">' + state.viewY + '년 ' + (state.viewM + 1) + '월</div>' +
+        '<button class="cal-nav" data-action="next-month">›</button>' +
+      '</div>' +
+      '<div class="cal-dow">' + dow + '</div>' +
+      '<div class="cal-grid">' + cells + '</div>' +
+    '</div>';
+  }
+
+  function buildModal(){
+    if (!state.showModal || !state.draft) return '';
+    var t = THEMES[state.theme], N = neon(), d = state.draft;
+    var sel = parseKey(state.selectedKey);
+    var dateLabel = sel.getFullYear() + '년 ' + (sel.getMonth() + 1) + '월 ' + sel.getDate() + '일';
+    var dayLabel = WD[sel.getDay()] + '요일';
+
+    var modes = [['daily','매일 반복'],['weekdays','특정 요일'],['date','특정 날짜'],['interval','주기 반복']];
+    var modeGrid = modes.map(function(m){
+      return '<button class="chip' + (d.mode === m[0] ? ' sel' : '') + '" data-action="set-mode" data-mode="' + m[0] + '">' + m[1] + '</button>';
+    }).join('');
+
+    var tabField = '';
+    if (state.tabs.length){
+      var draftTab = d.tabId || null;
+      var mchips = '<button class="mtab' + (draftTab === null ? ' sel' : '') + '" data-action="set-draft-tab" data-tab="">미분류</button>';
+      state.tabs.forEach(function(tb){
+        mchips += '<button class="mtab' + (draftTab === tb.id ? ' sel' : '') + '" data-action="set-draft-tab" data-tab="' + tb.id + '">' + esc(tb.name) + '</button>';
+      });
+      tabField = '<div class="field-label">탭</div><div class="modal-tabs">' + mchips + '</div>';
+    }
+
+    var cond = '';
+    if (d.mode === 'weekdays'){
+      cond = '<div class="weekday-row">' + WD_ORDER.map(function(day){
+        return '<button class="wd-btn' + ((d.days || []).indexOf(day) !== -1 ? ' sel' : '') + '" data-action="toggle-weekday" data-day="' + day + '">' + day + '</button>';
+      }).join('') + '</div>';
+    } else if (d.mode === 'date'){
+      cond = '<div class="cond-row"><span class="helper">매월</span>' +
+        '<input class="num-input" data-field="date" type="number" min="1" max="31" value="' + (d.date || 1) + '">' +
+        '<span class="helper">일</span></div>';
+    } else if (d.mode === 'interval'){
+      cond = '<div class="cond-row">' +
+        '<input class="num-input" data-field="n" type="number" min="1" value="' + (d.n || 3) + '">' +
+        '<span class="helper">일마다 반복</span></div>';
+    }
+
+    var prios = [['high','높음'],['medium','보통'],['low','낮음']];
+    var prioRow = prios.map(function(p){
+      var acc = prioColor(p[0]); var s = d.priority === p[0];
+      var st = s ? ('border:1.5px solid ' + acc + ';background:' + acc + '26;color:' + acc + ';')
+                 : ('border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);');
+      return '<button class="prio-btn" data-action="set-prio" data-prio="' + p[0] + '" style="' + st + '">' +
+        '<span class="prio-dot" style="background:' + acc + '"></span>' + p[1] + '</button>';
+    }).join('');
+
+    var timeRow = '<div class="cond-row" style="margin-bottom:20px">' +
+      '<input class="num-input time-input" data-field="time" type="time" value="' + esc(d.time || '') + '">' +
+      (d.time ? '<button class="chip-clear" data-action="clear-time">지우기</button>' : '<span class="helper">미설정</span>') +
+    '</div>';
+
+    var saveGlow = N ? '0 0 24px ' + t.accent : '0 8px 20px ' + t.accent + '59';
+    var overlayAnim = state._modalAnim ? '' : ' style="animation:none;background:rgba(12,10,24,.5)"';
+    var modalAnim = state._modalAnim ? 'animation:slideUp .3s cubic-bezier(.22,1,.36,1);' : '';
+
+    return '' +
+    '<div class="overlay" data-action="close-modal"' + overlayAnim + '>' +
+      '<div class="modal" data-action="stop" style="' + modalAnim + '">' +
+        '<div class="modal-head">' +
+          '<div class="modal-title">' + (d.id ? '할 일 편집' : '새 할 일 추가') + '</div>' +
+          '<button class="modal-close" data-action="close-modal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>' +
+        '</div>' +
+        '<div class="modal-date">📅 ' + dateLabel + ' · ' + dayLabel + '</div>' +
+        '<div class="field-label">할 일</div>' +
+        '<input class="text-input" data-field="title" placeholder="예: 저녁 러닝 3km" value="' + esc(d.title || '') + '">' +
+        '<div class="field-label">메모</div>' +
+        '<textarea class="text-area" data-field="memo" placeholder="세부 내용·메모를 적어보세요 (선택)">' + esc(d.memo || '') + '</textarea>' +
+        '<div class="field-label">시간 (선택)</div>' + timeRow +
+        tabField +
+        '<div class="field-label">반복 설정</div>' +
+        '<button class="chip chip-full' + (d.mode === 'none' ? ' sel' : '') + '" data-action="set-mode" data-mode="none">반복 안 함 · 이 날 하루만</button>' +
+        '<div class="mode-grid">' + modeGrid + '</div>' +
+        cond +
+        '<div class="field-label">중요도</div>' +
+        '<div class="prio-row">' + prioRow + '</div>' +
+        '<button class="save-btn" data-action="save" style="box-shadow:' + saveGlow + '">저장하기</button>' +
+        (d.id ? '<button class="delete-btn" data-action="delete" data-id="' + d.id + '">삭제하기</button>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildThemePicker(){
+    var items = [['light','라이트'],['dark','다크'],['diary','다이어리'],['neon','네온'],['neonPastel','네온 파스텔']];
+    var pop = '';
+    if (state.showThemePicker){
+      pop = '<div class="theme-backdrop" data-action="close-theme"></div>' +
+        '<div class="theme-pop" data-action="stop">' + items.map(function(it){
+        var cur = state.theme === it[0];
+        return '<button class="theme-item" data-action="set-theme" data-theme="' + it[0] + '">' +
+          '<span class="theme-swatch" style="background:' + THEMES[it[0]].accent + '"></span>' + it[1] +
+          (cur ? '<span class="theme-check">✓</span>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+    var soundIcon = state.soundOn
+      ? '<path d="M5 10v4h3l4 3V7l-4 3H5z" fill="currentColor"></path><path d="M15 9.2a4 4 0 010 5.6M17.7 6.5a7.8 7.8 0 010 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>'
+      : '<path d="M5 10v4h3l4 3V7l-4 3H5z" fill="currentColor"></path><path d="M15.5 10l4 4M19.5 10l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>';
+    return pop +
+    '<div class="utility-dock">' +
+      '<button class="theme-fab" data-action="toggle-theme" aria-label="테마 변경" title="테마 변경">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 100 18 2.5 2.5 0 002.5-2.5c0-.7-.3-1.3-.7-1.8-.4-.4-.7-1-.7-1.7a2 2 0 012-2H16a5 5 0 005-5c0-2.8-3.6-5-9-5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><circle cx="7.5" cy="12" r="1.2" fill="currentColor"></circle><circle cx="10" cy="7.5" r="1.2" fill="currentColor"></circle><circle cx="15" cy="7.5" r="1.2" fill="currentColor"></circle></svg>' +
+      '</button>' +
+      '<button class="sound-fab' + (state.soundOn ? ' on' : '') + '" data-action="toggle-sound" aria-label="효과음 ' + (state.soundOn ? '끄기' : '켜기') + '" aria-pressed="' + state.soundOn + '" title="효과음 ' + (state.soundOn ? '켜짐' : '꺼짐') + '">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + soundIcon + '</svg>' +
+      '</button>' +
+    '</div>' +
+    '<div class="sr-only" aria-live="polite" aria-atomic="true" data-live-region></div>';
+  }
+
+  function render(){
+    applyThemeVars();
+    var list = activeTasks(state.selectedKey);
+    var html = '<div class="app" data-neon="' + (neon() ? '1' : '0') + '">' +
+      '<div class="wrap">' +
+        buildHeader(list) +
+        buildTabBar() +
+        (list.length >= 2 ? buildSortRow() : '') +
+        buildCalendar() +
+        buildList(list) +
+      '</div>' +
+      buildModal() +
+      buildThemePicker() +
+    '</div>';
+    root.innerHTML = html;
+    state._calAnim = false;
+    state._modalAnim = false;
+
+    if (state._focusTitle){
+      state._focusTitle = false;
+      var inp = root.querySelector('[data-field="title"]');
+      if (inp){ inp.focus(); var v = inp.value; try { inp.setSelectionRange(v.length, v.length); } catch (e) {} }
+    }
+    if (state._focusNewTab){
+      state._focusNewTab = false;
+      var nti = root.querySelector('[data-field="newtab"]');
+      if (nti){ nti.focus(); }
+    }
+    if (state._focusEditTab){
+      state._focusEditTab = false;
+      var eti = root.querySelector('[data-field="edittab"]');
+      if (eti){ eti.focus(); eti.select(); }
+    }
+  }
+
+  // ---------- lightweight audio + feedback (no external audio files) ----------
+  var audioCtx = null;
+
+  function motionAllowed(){
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function audioContext(){
+    if (!state.soundOn) return null;
+    var AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (_) { return null; }
+  }
+
+  function tone(ctx, hz, delay, duration, volume, endHz, wave){
+    var start = ctx.currentTime + delay;
+    var osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = wave || 'sine';
+    osc.frequency.setValueAtTime(hz, start);
+    if (endHz) osc.frequency.exponentialRampToValueAtTime(endHz, start + duration);
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), start + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(start); osc.stop(start + duration + .025);
+  }
+
+  function playSound(kind){
+    var ctx = audioContext(); if (!ctx) return;
+    if (kind === 'complete'){
+      tone(ctx, 523.25, 0, .13, .042, 622.25, 'sine');
+      tone(ctx, 783.99, .07, .16, .032, 880, 'sine');
+    } else if (kind === 'celebrate'){
+      [[523.25,0],[659.25,.08],[783.99,.16],[1046.5,.25]].forEach(function(n, i){ tone(ctx,n[0],n[1],.22,.038 - i*.003,n[0]*1.04,i === 3 ? 'triangle' : 'sine'); });
+    } else if (kind === 'undo'){
+      tone(ctx, 392, 0, .13, .025, 293.66, 'sine');
+    } else if (kind === 'save'){
+      tone(ctx, 440, 0, .09, .024, 520, 'sine'); tone(ctx, 659.25, .055, .13, .022, 740, 'sine');
+    } else if (kind === 'delete'){
+      tone(ctx, 246.94, 0, .12, .022, 174.61, 'triangle');
+    } else if (kind === 'enable'){
+      tone(ctx, 493.88, 0, .1, .026, 554.37, 'sine'); tone(ctx, 739.99, .065, .14, .025, 830.61, 'sine');
+    } else if (kind === 'disable'){
+      tone(ctx, 493.88, 0, .13, .021, 329.63, 'sine');
+    }
+  }
+
+  function announce(message){
+    var live = root.querySelector('[data-live-region]');
+    if (live){ live.textContent = ''; setTimeout(function(){ if (live.isConnected) live.textContent = message; }, 20); }
+  }
+
+  function showToast(message, special){
+    var old = root.querySelector('.feedback-toast'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var toast = document.createElement('div');
+    toast.className = 'feedback-toast' + (special ? ' celebrate' : '');
+    toast.setAttribute('aria-hidden', 'true'); toast.textContent = message; root.appendChild(toast);
+    setTimeout(function(){ if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2100);
+  }
+
+  function animateProgress(oldPct, newPct, strong){
+    var arc = root.querySelector('[data-progress-arc]');
+    if (arc && motionAllowed()){
+      arc.style.transition = 'none';
+      arc.setAttribute('stroke-dashoffset', RING_CIRC * (1 - oldPct));
+      try { arc.getBoundingClientRect(); } catch (_) {}
+      requestAnimationFrame(function(){
+        if (!arc.isConnected) return;
+        arc.style.transition = 'stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)';
+        arc.setAttribute('stroke-dashoffset', RING_CIRC * (1 - newPct));
+      });
+    }
+    var ring = root.querySelector('[data-progress-ring]');
+    if (ring && motionAllowed()) ring.style.animation = 'ringBounce ' + (strong ? '.72s' : '.5s') + ' cubic-bezier(.22,1,.36,1)';
+    var count = root.querySelector('[data-progress-count]');
+    if (count && motionAllowed()) count.style.animation = 'pop .42s ease';
+  }
+
+  function animateCard(id, entering){
+    var card = root.querySelector('[data-card="' + id + '"]');
+    if (card && motionAllowed()) card.style.animation = (entering ? 'cardArrive .58s' : 'cardSettle .5s') + ' cubic-bezier(.22,1,.36,1)';
+  }
+
+  function spawnCelebration(){
+    if (!motionAllowed()) return;
+    var anchor = root.querySelector('[data-progress-ring]'); if (!anchor) return;
+    var r = anchor.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var layer = document.createElement('div'); layer.className = 'celebration-layer';
+    var halo = document.createElement('span'); halo.className = 'celebration-halo';
+    halo.style.left = x + 'px'; halo.style.top = y + 'px'; layer.appendChild(halo);
+    var pal = BURST_PAL[state.theme] || BURST_PAL.light;
+    for (var i = 0; i < 44; i++){
+      var p = document.createElement('span'), a = Math.random() * Math.PI * 2, dist = 100 + Math.random() * Math.min(420, window.innerWidth * .58);
+      var col = pal[Math.floor(Math.random() * pal.length)], size = 5 + Math.random() * 7;
+      p.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + (size * (Math.random() < .45 ? 1.8 : 1)) + 'px;' +
+        'border-radius:' + (Math.random() < .3 ? '50%' : '2px') + ';background:' + col + ';box-shadow:' + (neon() ? '0 0 8px ' + col : 'none') + ';' +
+        'animation:confettiFly ' + (1.05 + Math.random() * .55) + 's cubic-bezier(.12,.72,.25,1) ' + (Math.random() * .12) + 's forwards;';
+      p.style.setProperty('--dx', (Math.cos(a) * dist) + 'px');
+      p.style.setProperty('--dy', (Math.sin(a) * dist + 35) + 'px');
+      p.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+      layer.appendChild(p);
+    }
+    root.appendChild(layer);
+    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1750);
+  }
+
+  // ---------- completion effects (ported from the reference) ----------
+  function makeBurst(pal, isNeon){
+    var parts = [];
+    var count = isNeon ? 26 : 16;
+    for (var i = 0; i < count; i++){
+      var a = Math.random() * Math.PI * 2, dd = 40 + Math.random() * 50;
+      parts.push({
+        dx: Math.cos(a) * dd, dy: Math.sin(a) * dd - 10,
+        rot: (Math.random() * 720 - 360) + 'deg',
+        col: pal[Math.floor(Math.random() * pal.length)],
+        sz: 4 + Math.random() * (isNeon ? 6 : 4),
+        delay: Math.random() * .06,
+        shape: Math.random() < .35 ? '50%' : '2px',
+        dur: .75 + Math.random() * .4
+      });
+    }
+    var stars = [];
+    if (isNeon){
+      for (var j = 0; j < 7; j++){
+        var b = Math.random() * Math.PI * 2, ds = 28 + Math.random() * 46;
+        stars.push({dx: Math.cos(b) * ds, dy: Math.sin(b) * ds - 10, col: pal[Math.floor(Math.random() * pal.length)], delay: Math.random() * .12});
+      }
+    }
+    return {parts: parts, stars: stars};
+  }
+
+  function spawnBurst(wrap, acc){
+    if (!motionAllowed()) return;
+    var isNeon = neon();
+    var pal = BURST_PAL[state.theme] || BURST_PAL.light;
+    var burst = makeBurst(pal, isNeon);
+    var nodes = [];
+
+    function ring(size, extra){
+      var el = document.createElement('span');
+      el.style.cssText = 'position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;border:' + size +
+        ';transform:translate(-50%,-50%);pointer-events:none;z-index:4;' + extra;
+      wrap.appendChild(el); nodes.push(el); return el;
+    }
+    ring('2.5px solid ' + acc, (isNeon ? 'box-shadow:0 0 18px ' + acc + ';' : '') + 'animation:ringPulse .72s ease-out forwards');
+    if (isNeon) ring('1.5px solid ' + acc, 'opacity:.55;animation:ringPulse .95s .1s ease-out forwards');
+
+    burst.parts.forEach(function(c){
+      var el = document.createElement('span');
+      el.style.cssText = 'position:absolute;left:50%;top:50%;width:' + c.sz + 'px;height:' + c.sz + 'px;border-radius:' + c.shape +
+        ';background:' + c.col + ';pointer-events:none;z-index:6;' + (isNeon ? 'box-shadow:0 0 8px ' + c.col + ';' : '') +
+        'animation:confettiFly ' + c.dur + 's cubic-bezier(.2,.7,.3,1) ' + c.delay + 's forwards;';
+      el.style.setProperty('--dx', c.dx + 'px');
+      el.style.setProperty('--dy', c.dy + 'px');
+      el.style.setProperty('--rot', c.rot);
+      wrap.appendChild(el); nodes.push(el);
+    });
+
+    burst.stars.forEach(function(c){
+      var el = document.createElement('span');
+      el.textContent = '✦';
+      el.style.cssText = 'position:absolute;left:50%;top:50%;font-size:15px;line-height:1;color:' + c.col +
+        ';pointer-events:none;z-index:7;text-shadow:0 0 9px ' + c.col +
+        ';animation:sparkle .82s ' + c.delay + 's ease-out forwards;';
+      el.style.setProperty('--dx', c.dx + 'px');
+      el.style.setProperty('--dy', c.dy + 'px');
+      wrap.appendChild(el); nodes.push(el);
+    });
+
+    setTimeout(function(){ nodes.forEach(function(n){ if (n.parentNode) n.parentNode.removeChild(n); }); }, 1200);
+  }
+
+  // ---------- actions ----------
+  function toggle(id){
+    var key = state.selectedKey;
+    var beforeList = activeTasks(key);
+    var beforeDone = beforeList.filter(function(t){ return isDone(t.id, key); }).length;
+    var oldPct = beforeList.length ? beforeDone / beforeList.length : 0;
+    var willDone = !isDone(id, key);
+    if (!state.completions[key]) state.completions[key] = {};
+    if (willDone) state.completions[key][id] = true; else delete state.completions[key][id];
+    var afterList = activeTasks(key);
+    var afterDone = afterList.filter(function(t){ return isDone(t.id, key); }).length;
+    var newPct = afterList.length ? afterDone / afterList.length : 0;
+    var allComplete = willDone && afterList.length > 0 && afterDone === afterList.length;
+    save();
+    render();
+
+    var btn = root.querySelector('[data-check="' + id + '"]');
+    if (btn && motionAllowed()) btn.style.animation = 'pop .55s ease';
+    animateProgress(oldPct, newPct, allComplete);
+    animateCard(id, false);
+    if (willDone){
+      var task = state.tasks.find(function(t){ return t.id === id; });
+      var acc = prioColor(task.priority);
+      var wrap = root.querySelector('[data-check-wrap="' + id + '"]');
+      if (wrap) spawnBurst(wrap, acc);
+      if (neon()){
+        var card = root.querySelector('[data-card="' + id + '"]');
+        if (card){ card.style.setProperty('--gl', acc); card.style.animation = 'neonFlash .78s ease'; }
+      }
+      if (allComplete){
+        var allMessage = state.activeTab === 'all' ? '오늘의 할 일을 모두 끝냈어요! 🎉' : '이 목록의 할 일을 모두 끝냈어요! 🎉';
+        playSound('celebrate'); spawnCelebration(); showToast(allMessage, true); announce(allMessage);
+      } else {
+        playSound('complete'); announce('할 일을 완료했어요.');
+      }
+    } else {
+      playSound('undo'); announce('완료 표시를 취소했어요.');
+    }
+  }
+
+  function openNew(){
+    state.showModal = true; state.showCal = false; state._modalAnim = true; state._focusTitle = true;
+    state.draft = {id:null, title:'', memo:'', time:'', mode:'none', days:[], date:1, n:3, priority:'medium',
+                   tabId:(state.activeTab === 'all' ? null : state.activeTab)};
+    render();
+  }
+  function edit(id){
+    var t = state.tasks.find(function(x){ return x.id === id; });
+    if (!t) return;
+    var r = t.repeat || {};
+    state.draft = {id:t.id, title:t.title, memo:t.memo || '', time:t.time || '', mode:r.mode || 'none', days:(r.days || []).slice(),
+                   date:r.date || 1, n:r.n || 3, priority:t.priority, tabId:(t.tabId || null)};
+    state.showModal = true; state.showCal = false; state._modalAnim = true; state._focusTitle = true;
+    render();
+  }
+  function closeModal(){ state.showModal = false; state.draft = null; render(); }
+  function saveDraft(){
+    var d = state.draft; if (!d) return;
+    var isNew = !d.id;
+    var savedId = d.id || Date.now();
+    var repeat = {mode:d.mode};
+    if (d.mode === 'weekdays'){
+      var days = (d.days && d.days.length) ? d.days.slice() : ['월'];
+      days.sort(function(a, b){ return WD_ORDER.indexOf(a) - WD_ORDER.indexOf(b); });
+      repeat.days = days;
+    }
+    if (d.mode === 'date') repeat.date = d.date || 1;
+    if (d.mode === 'interval') repeat.n = d.n || 1;
+    var title = (d.title || '').trim() || '제목 없는 할 일';
+    var memo = (d.memo || '').trim();
+    var time = (d.time || '').trim();
+    var tabId = d.tabId || null;
+    if (d.id){
+      state.tasks = state.tasks.map(function(t){
+        return t.id === d.id ? {id:t.id, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, tabId:tabId, startKey:t.startKey} : t;
+      });
+    } else {
+      state.tasks.push({id:savedId, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, tabId:tabId, startKey:state.selectedKey});
+    }
+    state.showModal = false; state.draft = null; save(); render();
+    playSound('save'); animateCard(savedId, isNew);
+    showToast(isNew ? '새 할 일을 추가했어요' : '변경사항을 저장했어요');
+    announce(isNew ? '새 할 일을 추가했어요.' : '할 일을 수정했어요.');
+  }
+  function deleteTask(id){
+    state.tasks = state.tasks.filter(function(t){ return t.id !== id; });
+    Object.keys(state.completions).forEach(function(k){ if (state.completions[k]) delete state.completions[k][id]; });
+    state.showModal = false; state.draft = null; save(); render();
+    playSound('delete'); showToast('할 일을 삭제했어요'); announce('할 일을 삭제했어요.');
+  }
+
+  function toggleSound(){
+    var next = !state.soundOn;
+    if (!next) playSound('disable');
+    state.soundOn = next; save(); render();
+    if (next) playSound('enable');
+    var btn = root.querySelector('.sound-fab'); if (btn && motionAllowed()) btn.classList.add('ping');
+    showToast(next ? '효과음을 켰어요' : '효과음을 껐어요');
+    announce(next ? '효과음이 켜졌어요.' : '효과음이 꺼졌어요.');
+  }
+  function moveTask(draggedId, targetId, before){
+    var arr = state.tasks;
+    var from = arr.findIndex(function(t){ return t.id === draggedId; });
+    if (from < 0) return;
+    var item = arr.splice(from, 1)[0];
+    var to = arr.findIndex(function(t){ return t.id === targetId; });
+    if (to < 0) arr.push(item); else arr.splice(before ? to : to + 1, 0, item);
+    state._dragTask = null; save(); render();
+  }
+
+  function confirmAddTab(){
+    var name = (state.newTabName || '').trim();
+    if (!name){ state.addingTab = false; state.newTabName = ''; render(); return; }
+    var id = 't' + Date.now();
+    state.tabs.push({id:id, name:name});
+    state.activeTab = id; state.addingTab = false; state.newTabName = '';
+    save(); render();
+  }
+  function cancelAddTab(){ state.addingTab = false; state.newTabName = ''; render(); }
+  function startEditTab(id){
+    var tb = state.tabs.find(function(x){ return x.id === id; });
+    if (!tb) return;
+    state.editingTab = id; state.editTabName = tb.name; state._focusEditTab = true;
+    state.addingTab = false; render();
+  }
+  function confirmEditTab(){
+    var tb = state.tabs.find(function(x){ return x.id === state.editingTab; });
+    if (tb){ var n = (state.editTabName || '').trim(); if (n) tb.name = n; }
+    state.editingTab = null; save(); render();
+  }
+  function cancelEditTab(){ state.editingTab = null; render(); }
+  function deleteTab(id){
+    state.tabs = state.tabs.filter(function(tb){ return tb.id !== id; });
+    state.tasks.forEach(function(t){ if (t.tabId === id) t.tabId = null; });
+    if (state.activeTab === id) state.activeTab = 'all';
+    if (state.editingTab === id) state.editingTab = null;
+    save(); render();
+  }
+  function moveTab(draggedId, targetId, before){
+    var arr = state.tabs;
+    var from = arr.findIndex(function(t){ return t.id === draggedId; });
+    if (from < 0) return;
+    var item = arr.splice(from, 1)[0];
+    var to = arr.findIndex(function(t){ return t.id === targetId; });
+    if (to < 0) arr.push(item); else arr.splice(before ? to : to + 1, 0, item);
+    state._dragTab = null; save(); render();
+  }
+
+  // ---------- event delegation (attached once) ----------
+  root.addEventListener('click', function(e){
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+    var id = el.getAttribute('data-id');
+    switch (a){
+      case 'stop': return;
+      case 'toggle-cal':
+        state.showCal = !state.showCal; if (state.showCal) state._calAnim = true; render(); break;
+      case 'close-cal': state.showCal = false; render(); break;
+      case 'prev-month':
+        state.viewM--; if (state.viewM < 0){ state.viewM = 11; state.viewY--; } render(); break;
+      case 'next-month':
+        state.viewM++; if (state.viewM > 11){ state.viewM = 0; state.viewY++; } render(); break;
+      case 'pick-date':
+        state.selectedKey = el.getAttribute('data-key'); state.showCal = false; render(); break;
+      case 'open-new': openNew(); break;
+      case 'toggle': toggle(Number(id)); break;
+      case 'edit': edit(Number(id)); break;
+      case 'close-modal': closeModal(); break;
+      case 'save': saveDraft(); break;
+      case 'delete': deleteTask(Number(id)); break;
+      case 'clear-time': if (state.draft){ state.draft.time = ''; render(); } break;
+      case 'set-mode':
+        if (state.draft){ state.draft.mode = el.getAttribute('data-mode'); render(); } break;
+      case 'toggle-weekday':
+        if (state.draft){
+          var day = el.getAttribute('data-day');
+          var idx = state.draft.days.indexOf(day);
+          if (idx === -1) state.draft.days.push(day); else state.draft.days.splice(idx, 1);
+          render();
+        } break;
+      case 'set-prio':
+        if (state.draft){ state.draft.priority = el.getAttribute('data-prio'); render(); } break;
+      case 'set-draft-tab':
+        if (state.draft){ var dv = el.getAttribute('data-tab'); state.draft.tabId = dv === '' ? null : dv; render(); } break;
+      case 'set-tab':
+        state.activeTab = el.getAttribute('data-tab');
+        if (state.addingTab){ state.addingTab = false; state.newTabName = ''; }
+        if (state.editingTab){ state.editingTab = null; }
+        render(); break;
+      case 'add-tab':
+        state.addingTab = true; state.newTabName = ''; state._focusNewTab = true; state.editingTab = null; render(); break;
+      case 'confirm-tab': confirmAddTab(); break;
+      case 'confirm-edit-tab': confirmEditTab(); break;
+      case 'delete-tab': deleteTab(el.getAttribute('data-tab')); break;
+      case 'toggle-sort': state.showSortMenu = !state.showSortMenu; render(); break;
+      case 'close-sort': state.showSortMenu = false; render(); break;
+      case 'set-sort': state.sortMode = el.getAttribute('data-sort'); state.showSortMenu = false; save(); render(); break;
+      case 'toggle-theme':
+        state.showThemePicker = !state.showThemePicker; render(); break;
+      case 'toggle-sound': toggleSound(); break;
+      case 'close-theme': state.showThemePicker = false; render(); break;
+      case 'set-theme':
+        state.theme = el.getAttribute('data-theme'); state.showThemePicker = false; save(); render(); break;
+    }
+  });
+
+  // double-click a user tab to rename it
+  root.addEventListener('dblclick', function(e){
+    var tb = e.target.closest('[data-tab-name]');
+    if (tb){ startEditTab(tb.getAttribute('data-tab')); }
+  });
+
+  // text/number inputs: update state silently (no re-render → no focus loss)
+  root.addEventListener('input', function(e){
+    var el = e.target.closest('[data-field]');
+    if (!el) return;
+    var f = el.getAttribute('data-field');
+    if (f === 'newtab'){ state.newTabName = el.value; return; }
+    if (f === 'edittab'){ state.editTabName = el.value; return; }
+    if (!state.draft) return;
+    if (f === 'title') state.draft.title = el.value;
+    else if (f === 'memo') state.draft.memo = el.value;
+    else if (f === 'time'){ state.draft.time = el.value; }
+    else if (f === 'date') state.draft.date = Number(el.value) || 1;
+    else if (f === 'n') state.draft.n = Number(el.value) || 1;
+  });
+  // the time picker needs a re-render so the "지우기 / 미설정" affordance updates
+  root.addEventListener('change', function(e){
+    var el = e.target.closest('[data-field="time"]');
+    if (el && state.draft){ state.draft.time = el.value; render(); }
+  });
+
+  root.addEventListener('keydown', function(e){
+    var nt = e.target.closest('[data-field="newtab"]');
+    if (nt){
+      if (e.key === 'Enter'){ e.preventDefault(); confirmAddTab(); }
+      else if (e.key === 'Escape'){ e.preventDefault(); cancelAddTab(); }
+      return;
+    }
+    var et = e.target.closest('[data-field="edittab"]');
+    if (et){
+      if (e.key === 'Enter'){ e.preventDefault(); confirmEditTab(); }
+      else if (e.key === 'Escape'){ e.preventDefault(); cancelEditTab(); }
+      return;
+    }
+    if (e.key === 'Enter'){
+      var el = e.target.closest('[data-field="title"]');
+      if (el){ e.preventDefault(); saveDraft(); }
+    }
+  });
+
+  // ---------- drag & drop (tabs + tasks) ----------
+  root.addEventListener('dragstart', function(e){
+    var card = e.target.closest('[data-drag="task"]');
+    if (card){ state._dragTask = Number(card.getAttribute('data-id')); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'task'); } catch (_) {} card.style.opacity = '.4'; return; }
+    var tab = e.target.closest('[data-drag="tab"]');
+    if (tab){ state._dragTab = tab.getAttribute('data-tab'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'tab'); } catch (_) {} tab.style.opacity = '.4'; return; }
+  });
+  root.addEventListener('dragover', function(e){
+    if (state._dragTask != null){ if (e.target.closest('[data-drag="task"]')) e.preventDefault(); }
+    else if (state._dragTab != null){ if (e.target.closest('[data-drag="tab"]')) e.preventDefault(); }
+  });
+  root.addEventListener('drop', function(e){
+    if (state._dragTask != null){
+      var c = e.target.closest('[data-drag="task"]');
+      if (c){
+        e.preventDefault();
+        var tid = Number(c.getAttribute('data-id'));
+        if (tid !== state._dragTask){ var r = c.getBoundingClientRect(); moveTask(state._dragTask, tid, e.clientY < r.top + r.height / 2); return; }
+      }
+      state._dragTask = null; render();
+    } else if (state._dragTab != null){
+      var tb = e.target.closest('[data-drag="tab"]');
+      if (tb){
+        e.preventDefault();
+        var did = tb.getAttribute('data-tab');
+        if (did !== state._dragTab){ var rr = tb.getBoundingClientRect(); moveTab(state._dragTab, did, e.clientX < rr.left + rr.width / 2); return; }
+      }
+      state._dragTab = null; render();
+    }
+  });
+  root.addEventListener('dragend', function(){
+    if (state._dragTask != null || state._dragTab != null){ state._dragTask = null; state._dragTab = null; render(); }
+  });
+
+  // outside-click closers for the inline tab inputs (menus use their own backdrop)
+  document.addEventListener('click', function(e){
+    if (state.addingTab && !e.target.closest('.tab-add-wrap') && !e.target.closest('.tab-add')){ cancelAddTab(); return; }
+    if (state.editingTab && !e.target.closest('.tab-add-wrap') && !e.target.closest('[data-tab-name]')){ cancelEditTab(); return; }
+  });
+
+  // ---------- init ----------
+  if (!load()) seed();
+  render();
+})();
+</script>
+</body>
+</html>
