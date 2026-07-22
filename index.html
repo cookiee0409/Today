@@ -29,19 +29,15 @@
   @keyframes finaleFlash { 0%,100%{opacity:0} 12%{opacity:.75} 30%{opacity:.08} 48%{opacity:.35} 70%{opacity:0} }
   @keyframes recommendSlide { from{transform:translateX(104%)} to{transform:translateX(0)} }
   @keyframes recommendCardIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
-  @keyframes mascotCheer { 0%,100%{transform:translateY(0)} 42%{transform:translateY(-3px)} 58%{transform:translateY(-3px)} }
-  @keyframes mascotArmLeft { 0%,100%{transform:rotate(-34deg)} 50%{transform:rotate(-70deg)} }
-  @keyframes mascotArmRight { 0%,100%{transform:rotate(34deg)} 50%{transform:rotate(70deg)} }
-  @keyframes sproutCheer { 0%,100%{transform:rotate(-18deg)} 50%{transform:rotate(14deg)} }
-  @keyframes pomCheer { 0%,100%{transform:scale(.9) rotate(0)} 50%{transform:scale(1.18) rotate(18deg)} }
-  @keyframes flagCheer { 0%,100%{transform:skewY(0)} 50%{transform:skewY(-12deg) translateX(1px)} }
-  @keyframes roamBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
-  @keyframes roamStepA { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
-  @keyframes roamStepB { 0%,100%{transform:translateY(-3px)} 50%{transform:translateY(0)} }
-  @keyframes roamArm { 0%,100%{transform:rotate(-20deg)} 50%{transform:rotate(22deg)} }
-  @keyframes roamDance { 0%{transform:rotate(-13deg) translateY(0)} 25%{transform:rotate(0) translateY(-4px)} 50%{transform:rotate(13deg) translateY(0)} 75%{transform:rotate(0) translateY(-4px)} 100%{transform:rotate(-13deg) translateY(0)} }
-  @keyframes roamDanceArmL { 0%,100%{transform:rotate(-58deg)} 50%{transform:rotate(-128deg)} }
-  @keyframes roamDanceArmR { 0%,100%{transform:rotate(58deg)} 50%{transform:rotate(128deg)} }
+  @keyframes buddyWalk { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-3px) rotate(1deg)} }
+  @keyframes buddyRun { 0%,100%{transform:translateY(0) rotate(-3deg) scaleY(.98)} 50%{transform:translateY(-5px) rotate(3deg) scaleY(1.02)} }
+  @keyframes buddyIdle { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-1px) scale(1.012)} }
+  @keyframes buddyDance { 0%{transform:rotate(-9deg) translateY(0)} 25%{transform:rotate(0) translateY(-5px)} 50%{transform:rotate(9deg) translateY(0)} 75%{transform:rotate(0) translateY(-5px)} 100%{transform:rotate(-9deg) translateY(0)} }
+  @keyframes buddyCheer { 0%,100%{transform:translateY(0) scale(1)} 38%{transform:translateY(-7px) scale(1.06)} 62%{transform:translateY(-7px) scale(1.06)} }
+  @keyframes buddySpark { 0%,100%{opacity:0;transform:translateY(3px) scale(.6) rotate(0)} 35%,70%{opacity:1;transform:translateY(-5px) scale(1) rotate(18deg)} }
+  @keyframes buddyRewardJump { 0%,100%{transform:translateY(0) scale(1)} 45%{transform:translateY(-7px) scale(1.025)} 70%{transform:translateY(1px) scale(.985)} }
+  @keyframes buddyFireworkFly { 0%{transform:translate(-50%,-50%) scale(.25);opacity:1} 72%{opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);opacity:0} }
+  @keyframes coinDrop { 0%{transform:translate(-50%,-34px) rotateY(0) scale(.8);opacity:0} 20%{opacity:1} 76%{transform:translate(-50%,var(--land-y)) rotateY(540deg) scale(1)} 100%{transform:translate(-50%,var(--land-y)) rotateY(600deg) scale(.92);opacity:0} }
 
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -115,82 +111,46 @@
   .card.draggable{cursor:grab;}
   .card.draggable:active{cursor:grabbing;}
   .card .check,.card .edit-btn{cursor:pointer;}
-  .check-wrap{position:relative;flex:none;}
+  .check-wrap{position:relative;flex:none;z-index:3;}
   .check{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;padding:0;
     transition:background .25s,border-color .25s,box-shadow .25s;}
   .check:active{transform:scale(.9);}
-  .card-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  .card-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:2;}
   .title{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35;word-break:break-word;transition:color .4s ease;}
   .memo{font-size:13.5px;font-weight:500;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
   .meta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
   .meta-item{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;}
   .meta-item svg{flex:none;}
   .streak{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,122,24,.15);color:#FF7A18;}
-  .card-right{display:flex;align-items:center;gap:8px;flex:none;}
+  .card-right{display:flex;align-items:center;gap:8px;flex:none;position:relative;z-index:3;}
   .badge{font-size:12px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border-radius:999px;white-space:nowrap;}
-  .priority-mascot{--m-main:#65D8B0;--m-dark:#23936F;--m-light:#D9FFF0;position:relative;width:32px;height:34px;display:inline-block;flex:none;
-    image-rendering:pixelated;filter:drop-shadow(0 3px 0 color-mix(in srgb,var(--m-dark) 28%,transparent));animation:mascotCheer 1.65s ease-in-out infinite;}
-  .priority-mascot .mascot-body{position:absolute;left:5px;top:12px;width:22px;height:18px;background:var(--m-main);clip-path:polygon(18% 0,82% 0,82% 16%,100% 16%,100% 84%,82% 84%,82% 100%,18% 100%,18% 84%,0 84%,0 16%,18% 16%);}
-  .priority-mascot .mascot-eye{position:absolute;top:5px;width:3px;height:4px;background:#243044;}
-  .priority-mascot .mascot-eye.left{left:5px}.priority-mascot .mascot-eye.right{right:5px}
-  .priority-mascot .mascot-mouth{position:absolute;left:9px;top:11px;width:5px;height:3px;border:2px solid #243044;border-top:0;}
-  .priority-mascot .mascot-cheek{position:absolute;top:10px;width:3px;height:2px;background:color-mix(in srgb,var(--m-light) 72%,transparent);}
-  .priority-mascot .mascot-cheek.left{left:2px}.priority-mascot .mascot-cheek.right{right:2px}
-  .priority-mascot .mascot-arm{position:absolute;top:14px;width:4px;height:12px;background:var(--m-main);transform-origin:50% 92%;}
-  .priority-mascot .mascot-arm.left{left:3px;animation:mascotArmLeft .78s ease-in-out infinite}.priority-mascot .mascot-arm.right{right:3px;animation:mascotArmRight .78s ease-in-out infinite;}
-  .priority-mascot .mascot-foot{position:absolute;top:29px;width:7px;height:4px;background:var(--m-dark);}
-  .priority-mascot .mascot-foot.left{left:7px}.priority-mascot .mascot-foot.right{right:7px}
-  .priority-mascot .mascot-extra{position:absolute;display:block;}
-  .mascot-low{--m-main:#64D8AE;--m-dark:#258E70;--m-light:#D7FFEF;animation-delay:-.2s;}
-  .mascot-low .extra-a{left:11px;top:5px;width:9px;height:6px;background:var(--m-main);clip-path:polygon(0 0,100% 0,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%);transform-origin:75% 100%;animation:sproutCheer 1s ease-in-out infinite;}
-  .mascot-low .extra-b{left:18px;top:3px;width:7px;height:6px;background:var(--m-light);clip-path:polygon(0 33%,33% 33%,33% 0,100% 0,100% 67%,67% 67%,67% 100%,0 100%);}
-  .mascot-medium{--m-main:#FFC94D;--m-dark:#D48618;--m-light:#FFF1A6;animation-delay:-.5s;}
-  .mascot-medium .mascot-body{top:11px;background:var(--m-main);}
-  .mascot-medium .extra-a,.mascot-medium .extra-b{top:5px;width:7px;height:7px;background:var(--m-light);box-shadow:3px 0 var(--m-main),0 3px var(--m-main),3px 3px var(--m-light);animation:pomCheer .62s steps(2,end) infinite;}
-  .mascot-medium .extra-a{left:0}.mascot-medium .extra-b{right:3px;animation-delay:-.3s;}
-  .mascot-medium .extra-c{left:8px;top:11px;width:16px;height:3px;background:var(--m-dark);}
-  .mascot-high{--m-main:#FF667E;--m-dark:#C92F55;--m-light:#FFD0D9;animation-delay:-.8s;}
-  .mascot-high .mascot-body{top:13px;}
-  .mascot-high .extra-a{right:2px;top:1px;width:3px;height:23px;background:var(--m-dark);}
-  .mascot-high .extra-b{right:-4px;top:1px;width:10px;height:8px;background:var(--m-main);clip-path:polygon(0 0,100% 0,75% 50%,100% 100%,0 100%);transform-origin:left center;animation:flagCheer .7s steps(2,end) infinite;}
-  .mascot-high .extra-c{left:9px;top:6px;width:14px;height:8px;background:var(--m-main);clip-path:polygon(0 100%,0 50%,21% 50%,21% 0,43% 0,43% 38%,64% 38%,64% 0,86% 0,86% 50%,100% 50%,100% 100%);}
-  .mascot-high .extra-d{left:7px;top:14px;width:18px;height:3px;background:var(--m-light);}
-  .prio-btn .priority-mascot{scale:.74;margin:-5px -4px;}
+  .prio-mark{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;box-shadow:0 2px 0 color-mix(in srgb,currentColor 24%,transparent);}
 
-  /* roaming buddy — walks / runs / dances across the list area */
-  .roam-mascot{position:fixed;left:0;top:0;width:30px;height:34px;z-index:6;pointer-events:none;image-rendering:pixelated;
-    will-change:transform;opacity:0;transition:opacity .25s ease;
-    --rm-main:#64D8AE;--rm-dark:#258E70;--rm-light:#D7FFEF;
-    filter:drop-shadow(0 2px 0 color-mix(in srgb,var(--rm-dark) 26%,transparent));}
-  .roam-shadow{position:absolute;left:50%;bottom:-2px;width:22px;height:5px;border-radius:50%;background:rgba(20,25,45,.26);transform:translateX(-50%);filter:blur(1px);}
-  .roam-inner{position:absolute;inset:0;transform-origin:50% 100%;}
-  .roam-body{position:absolute;left:5px;top:5px;width:20px;height:19px;background:var(--rm-main);
-    clip-path:polygon(20% 0,80% 0,80% 15%,100% 15%,100% 82%,80% 82%,80% 100%,20% 100%,20% 82%,0 82%,0 15%,20% 15%);}
-  .roam-eye{position:absolute;top:12px;width:3px;height:4px;background:#243044;}
-  .roam-eye.left{left:9px}.roam-eye.right{right:9px}
-  .roam-cheek{position:absolute;top:17px;width:3px;height:2px;background:color-mix(in srgb,var(--rm-light) 75%,transparent);}
-  .roam-cheek.left{left:6px}.roam-cheek.right{right:6px}
-  .roam-mouth{position:absolute;left:12px;top:17px;width:6px;height:3px;border:2px solid #243044;border-top:0;}
-  .roam-arm{position:absolute;top:8px;width:4px;height:11px;background:var(--rm-main);transform-origin:50% 10%;}
-  .roam-arm.left{left:2px}.roam-arm.right{right:2px}
-  .roam-foot{position:absolute;top:25px;width:7px;height:6px;background:var(--rm-dark);}
-  .roam-foot.left{left:5px}.roam-foot.right{right:5px}
-  .roam-mascot.is-walk .roam-inner{animation:roamBob .5s steps(2,end) infinite;}
-  .roam-mascot.is-run .roam-inner{animation:roamBob .28s steps(2,end) infinite;}
-  .roam-mascot.is-idle .roam-inner{animation:roamBob 1.7s ease-in-out infinite;}
-  .roam-mascot.is-dance .roam-inner{animation:roamDance .62s ease-in-out infinite;}
-  .roam-mascot.is-walk .roam-foot.left{animation:roamStepA .5s steps(2,end) infinite;}
-  .roam-mascot.is-walk .roam-foot.right{animation:roamStepB .5s steps(2,end) infinite;}
-  .roam-mascot.is-run .roam-foot.left{animation:roamStepA .26s steps(2,end) infinite;}
-  .roam-mascot.is-run .roam-foot.right{animation:roamStepB .26s steps(2,end) infinite;}
-  .roam-mascot.is-dance .roam-foot.left{animation:roamStepA .3s steps(2,end) infinite;}
-  .roam-mascot.is-dance .roam-foot.right{animation:roamStepB .3s .15s steps(2,end) infinite;}
-  .roam-mascot.is-walk .roam-arm.left{animation:roamArm .5s ease-in-out infinite;}
-  .roam-mascot.is-walk .roam-arm.right{animation:roamArm .5s ease-in-out infinite reverse;}
-  .roam-mascot.is-run .roam-arm.left{animation:roamArm .26s ease-in-out infinite;}
-  .roam-mascot.is-run .roam-arm.right{animation:roamArm .26s ease-in-out infinite reverse;}
-  .roam-mascot.is-dance .roam-arm.left{animation:roamDanceArmL .5s ease-in-out infinite;}
-  .roam-mascot.is-dance .roam-arm.right{animation:roamDanceArmR .5s ease-in-out infinite;}
+  /* Each task owns an independent character playground. */
+  .task-character-zone{position:absolute;left:43%;right:112px;top:5px;bottom:5px;z-index:1;overflow:hidden;border-radius:16px;pointer-events:none;}
+  .task-character{position:absolute;left:0;top:0;width:48px;height:54px;opacity:1;will-change:transform;transform-origin:50% 100%;}
+  .task-character-shadow{position:absolute;left:50%;bottom:1px;width:27px;height:6px;border-radius:50%;background:rgba(20,25,45,.16);filter:blur(1.5px);transform:translateX(-50%);}
+  .task-character-figure{position:absolute;inset:0;transform-origin:50% 92%;}
+  .task-character-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 1px 1px rgba(36,48,68,.18));user-select:none;backface-visibility:hidden;}
+  .task-character-emote{position:absolute;right:-1px;top:0;color:#FFC94D;font-size:13px;font-weight:950;text-shadow:0 1px 0 #fff;opacity:0;}
+  .task-character.is-walk .task-character-figure{animation:buddyWalk .46s steps(2,end) infinite;}
+  .task-character.is-run .task-character-figure{animation:buddyRun .27s steps(2,end) infinite;}
+  .task-character.is-idle .task-character-figure{animation:buddyIdle 1.8s ease-in-out infinite;}
+  .task-character.is-dance .task-character-figure{animation:buddyDance .62s ease-in-out infinite;}
+  .task-character.is-cheer .task-character-figure{animation:buddyCheer .68s ease-in-out infinite;}
+  .task-character.is-cheer .task-character-emote{animation:buddySpark .68s ease-in-out infinite;}
+  .task-character.is-celebrate-3 .task-character-figure{animation:buddyRewardJump .36s cubic-bezier(.22,.78,.3,1) 3;}
+  .task-character.is-celebrate-5 .task-character-figure{animation:buddyRewardJump .36s cubic-bezier(.22,.78,.3,1) 5;}
+  .task-character.is-celebrate-3 .task-character-emote,.task-character.is-celebrate-5 .task-character-emote{animation:buddySpark .36s ease-in-out infinite;}
+  .buddy-firework-layer,.coin-stack-layer{position:fixed;inset:0;z-index:88;pointer-events:none;overflow:hidden;}
+  .buddy-firework-particle{position:fixed;display:block;pointer-events:none;animation:buddyFireworkFly .7s cubic-bezier(.15,.7,.3,1) forwards;}
+  .reward-coin{position:fixed;width:15px;height:15px;border-radius:50%;background:linear-gradient(135deg,#FFF8A8 0 23%,#FFD43B 24% 65%,#E79A17 66%);border:1.5px solid #C77B0A;box-shadow:inset 0 0 0 2px rgba(255,255,255,.38),0 2px 6px rgba(127,75,0,.24);font-size:9px;font-weight:950;color:#A86100;line-height:12px;text-align:center;animation:coinDrop .78s cubic-bezier(.18,.75,.28,1) forwards;}
+
+  .character-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+  .character-btn{min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 9px;border-radius:14px;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;transition:border-color .15s,background .15s,color .15s,transform .15s;}
+  .character-btn:hover{transform:translateY(-1px);color:var(--text);}
+  .character-btn.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--field));color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent);}
+  .character-preview{width:38px;height:44px;object-fit:contain;image-rendering:auto;flex:none;}
 
   .edit-btn{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;transition:background .15s;}
   .edit-btn:hover{background:var(--field);}
@@ -232,6 +192,12 @@
     border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:inherit;outline:none;}
   .num-input:focus{border-color:var(--accent);}
   .time-input{width:140px;text-align:left;}
+  .time-picker{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;}
+  .time-select{height:42px;padding:0 30px 0 12px;border-radius:11px;border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;outline:none;cursor:pointer;}
+  .time-select:focus{border-color:var(--accent);}
+  .time-select.period{min-width:76px;}
+  .time-select.unit{min-width:72px;}
+  .time-colon{font-size:16px;font-weight:850;color:var(--sub);}
   .chip-clear{padding:11px 14px;border-radius:11px;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;}
   .modal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
   .mtab{padding:9px 14px;border-radius:11px;font-size:13.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);font-family:inherit;transition:all .15s;}
@@ -357,6 +323,10 @@
   .recommend-why{font-size:12.5px;font-weight:560;color:var(--sub);line-height:1.45;margin-top:4px;}
   .recommend-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
   .recommend-chip{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--field);color:var(--sub);}
+  .recommend-actions{display:flex;align-items:center;gap:7px;flex:none;}
+  .recommend-edit{min-width:58px;padding:9px 10px;border-radius:12px;border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:inherit;font-size:12px;font-weight:820;cursor:pointer;}
+  .recommend-edit:hover{border-color:var(--accent);color:var(--accent);}
+  .recommend-edit:disabled{opacity:.45;cursor:default;border-color:var(--field-border);color:var(--sub);}
   .recommend-add{min-width:70px;padding:10px 11px;border-radius:12px;border:0;background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:12px;font-weight:850;cursor:pointer;flex:none;}
   .recommend-add.added{background:var(--field);color:var(--sub);border:1px solid var(--field-border);cursor:default;}
   .recommend-tip{margin-top:17px;padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--sub);font-size:12px;font-weight:620;line-height:1.5;}
@@ -373,6 +343,7 @@
   .rec-ic.danger:hover{border-color:#EF5A63;color:#EF5A63;}
   .rec-empty{padding:26px 8px;text-align:center;color:var(--sub);font-size:13px;font-weight:600;}
   .rec-overlay{z-index:62;}
+  .recommend-task-overlay{z-index:64;}
   .rec-title-row{display:flex;gap:10px;}
   .rec-emoji-input{width:66px;flex:none;text-align:center;font-size:22px;padding:10px;}
   .rec-export-area{width:100%;height:230px;resize:vertical;border-radius:13px;border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;padding:13px 15px;margin-bottom:14px;outline:none;}
@@ -388,11 +359,20 @@
     .date-text{font-size:23px;}
     .list{gap:11px;}
     .card{padding:16px 18px;gap:14px;}
+    .card-right{gap:5px;}
+    .task-character-zone{left:46%;right:100px;top:4px;bottom:4px;border-radius:14px;}
+    .task-character{width:41px;height:47px;}
+    .character-btn{flex-direction:column;gap:2px;padding:7px 5px;font-size:11.5px;}
+    .character-preview{width:34px;height:39px;}
     .check{width:26px;height:26px;}
     .title{font-size:15.5px;}
     .cal-pop{top:96px;left:20px;}
     .overlay{align-items:flex-end;padding:0;}
     .modal{max-width:none;border-radius:26px 26px 0 0;padding:26px 22px 30px;}
+    .time-row{flex-wrap:wrap;}
+    .time-row .time-picker{flex:1 1 100%;}
+    .time-row .time-select{flex:1;min-width:0;}
+    .time-row .helper,.time-row .chip-clear{margin-left:auto;white-space:nowrap;}
     .utility-dock{left:14px;bottom:14px;}
     .feedback-toast{bottom:76px;}
     .stats-overlay{align-items:flex-end;padding:0;}
@@ -409,12 +389,15 @@
     .recommend-title{font-size:24px;}
     .recommend-card{padding:15px 14px;gap:12px;}
     .recommend-emoji{width:43px;height:43px;border-radius:13px;font-size:22px;}
+    .recommend-actions{flex-direction:column;gap:5px;}
+    .recommend-edit{min-width:64px;padding:8px 9px;}
     .recommend-add{min-width:64px;padding:9px 10px;}
   }
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
     .celebration-layer{display:none;}
+    .buddy-firework-layer,.coin-stack-layer{display:none;}
     .feedback-toast{animation:none!important;opacity:1;}
   }
 </style>
@@ -438,6 +421,12 @@
     neon:       {accent:'#16F5C7',bg:'#08070F',surface:'#12101C',text:'#F3EEFF',sub:'#7E7699',border:'#241E38',shadow:'0 10px 34px rgba(0,0,0,.6)',ringTrack:'#241E38',field:'#1A1728',fieldBorder:'#2E2745',pop:'#12101C'},
     neonPastel: {accent:'#9EF5D5',bg:'#1A1530',surface:'#251E40',text:'#F4EFFF',sub:'#A296C4',border:'#352C57',shadow:'0 10px 34px rgba(20,10,45,.5)',ringTrack:'#352C57',field:'#2B2350',fieldBorder:'#3D3468',pop:'#251E40'}
   };
+  var CHARACTER_OPTIONS = {
+    a:{label:'플래너',src:'assets/characters/character-a.png'},
+    b:{label:'다이어리',src:'assets/characters/character-b.png'},
+    c:{label:'액티브',src:'assets/characters/character-c.png'}
+  };
+  var CHARACTER_KEYS = ['a','b','c'];
   var PRIO_COLORS = {
     neon:       {high:'#FF2D95',medium:'#FFD23F',low:'#16F5C7'},
     neonPastel: {high:'#FF9EC4',medium:'#FFE59E',low:'#9EF5D5'},
@@ -525,6 +514,31 @@
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     return ap + ' ' + h12 + ':' + (m < 10 ? '0' + m : m);
   }
+  function timeParts(value){
+    var match = /^(\d{1,2}):(\d{2})$/.exec(String(value || ''));
+    if (!match) return {period:'am',hour:0,minute:0,set:false};
+    var h24 = Math.max(0, Math.min(23, Number(match[1]))), minute = Math.max(0, Math.min(59, Number(match[2])));
+    return {period:h24 < 12 ? 'am' : 'pm',hour:h24 < 12 ? h24 : (h24 === 12 ? 12 : h24 - 12),minute:minute,set:true};
+  }
+  function composeTime(period, hour, minute){
+    hour = Math.max(0, Math.min(12, Number(hour) || 0));
+    minute = Math.max(0, Math.min(59, Number(minute) || 0));
+    var h24 = period === 'pm' ? (hour === 0 || hour === 12 ? 12 : hour + 12) : (hour === 12 ? 0 : hour);
+    return (h24 < 10 ? '0' : '') + h24 + ':' + (minute < 10 ? '0' : '') + minute;
+  }
+  function buildTimePicker(value, prefix){
+    var part = timeParts(value), field = prefix || 'time-';
+    var hours = [], minutes = [];
+    for (var h = 0; h <= 12; h++) hours.push('<option value="' + h + '"' + (part.hour === h ? ' selected' : '') + '>' + h + '시</option>');
+    for (var m = 0; m < 60; m++){
+      var mm = m < 10 ? '0' + m : String(m);
+      minutes.push('<option value="' + m + '"' + (part.minute === m ? ' selected' : '') + '>' + mm + '분</option>');
+    }
+    return '<div class="time-picker" data-time-picker="' + field + '">' +
+      '<select class="time-select period" data-field="' + field + 'period" aria-label="오전 또는 오후"><option value="am"' + (part.period === 'am' ? ' selected' : '') + '>오전</option><option value="pm"' + (part.period === 'pm' ? ' selected' : '') + '>오후</option></select>' +
+      '<select class="time-select unit" data-field="' + field + 'hour" aria-label="시">' + hours.join('') + '</select><span class="time-colon">:</span>' +
+      '<select class="time-select unit" data-field="' + field + 'minute" aria-label="분">' + minutes.join('') + '</select></div>';
+  }
 
   // ---------- state ----------
   var state = {
@@ -571,6 +585,9 @@
   function neon(){ return state.theme === 'neon' || state.theme === 'neonPastel'; }
   function prioColor(prio){ return (PRIO_COLORS[state.theme] || PRIO_COLORS._default)[prio]; }
   function cardGrad(prio){ return (CARD_GRAD[state.theme] || CARD_GRAD.light)[prio]; }
+  function characterKey(value, fallbackIndex){
+    return CHARACTER_OPTIONS[value] ? value : CHARACTER_KEYS[Math.abs(Number(fallbackIndex) || 0) % CHARACTER_KEYS.length];
+  }
 
   // ---------- recurrence + completion logic ----------
   function taskActiveOn(task, dateKey){
@@ -720,6 +737,7 @@
         var d = JSON.parse(raw);
         if (d && d.tasks){
           state.tasks = d.tasks;
+          state.tasks.forEach(function(task, index){ task.character = characterKey(task.character, index); });
           state.completions = d.completions || {};
           state.tabs = d.tabs || [];
           if (d.sortMode) state.sortMode = d.sortMode;
@@ -735,14 +753,14 @@
     var k = todayKey();
     state.tabs = [{id:'t-work', name:'업무'}, {id:'t-life', name:'개인'}];
     state.tasks = [
-      {id:1, title:'모닝 스트레칭 15분',         priority:'low',    tabId:'t-life', time:'07:30', repeat:{mode:'daily'},                          startKey:k},
-      {id:2, title:'프로젝트 기획안 초안 작성',   priority:'high',   tabId:'t-work', repeat:{mode:'weekdays', days:['월','수','금']}, startKey:k},
-      {id:3, title:'밀린 이메일 회신 정리',       priority:'medium', tabId:'t-work', repeat:{mode:'daily'},                          startKey:k},
-      {id:4, title:'점심 후 30분 산책',           priority:'low',    tabId:'t-life', time:'13:00', memo:'날씨 좋으면 근처 공원 한 바퀴',              repeat:{mode:'daily'},                          startKey:k},
-      {id:5, title:'디자인 시스템 컴포넌트 검토', priority:'high',   tabId:'t-work', repeat:{mode:'weekdays', days:['화','목']},      startKey:k},
-      {id:6, title:'주간 회고 노트 작성',         priority:'medium', tabId:'t-work', memo:'이번 주 배운 점 3가지와 다음 주 목표 정리', repeat:{mode:'interval', n:7},                  startKey:k},
-      {id:7, title:'영양제 챙겨 먹기',            priority:'low',    tabId:'t-life', time:'21:00', repeat:{mode:'daily'},                          startKey:k},
-      {id:8, title:'택배 수령',                   priority:'medium', tabId:'t-life', time:'18:00', memo:'경비실에 맡겨달라고 요청함',                 repeat:{mode:'none'},                           startKey:k}
+      {id:1, title:'모닝 스트레칭 15분',         priority:'low',    character:'a', tabId:'t-life', time:'07:30', repeat:{mode:'daily'},                          startKey:k},
+      {id:2, title:'프로젝트 기획안 초안 작성',   priority:'high',   character:'b', tabId:'t-work', repeat:{mode:'weekdays', days:['월','수','금']}, startKey:k},
+      {id:3, title:'밀린 이메일 회신 정리',       priority:'medium', character:'c', tabId:'t-work', repeat:{mode:'daily'},                          startKey:k},
+      {id:4, title:'점심 후 30분 산책',           priority:'low',    character:'a', tabId:'t-life', time:'13:00', memo:'날씨 좋으면 근처 공원 한 바퀴',              repeat:{mode:'daily'},                          startKey:k},
+      {id:5, title:'디자인 시스템 컴포넌트 검토', priority:'high',   character:'b', tabId:'t-work', repeat:{mode:'weekdays', days:['화','목']},      startKey:k},
+      {id:6, title:'주간 회고 노트 작성',         priority:'medium', character:'c', tabId:'t-work', memo:'이번 주 배운 점 3가지와 다음 주 목표 정리', repeat:{mode:'interval', n:7},                  startKey:k},
+      {id:7, title:'영양제 챙겨 먹기',            priority:'low',    character:'a', tabId:'t-life', time:'21:00', repeat:{mode:'daily'},                          startKey:k},
+      {id:8, title:'택배 수령',                   priority:'medium', character:'b', tabId:'t-life', time:'18:00', memo:'경비실에 맡겨달라고 요청함',                 repeat:{mode:'none'},                           startKey:k}
     ];
     state.completions = {}; state.completions[k] = {1:true, 3:true, 7:true};
   }
@@ -853,13 +871,18 @@
     '</div></div>';
   }
 
-  function mascotHtml(priority){
-    var cheer = priority === 'high' ? '깃발을 흔드는 중요도 높음 응원대장' : (priority === 'medium' ? '폼폼을 흔드는 중요도 보통 응원단' : '새싹을 흔드는 중요도 낮음 응원단');
-    return '<span class="priority-mascot mascot-' + priority + '" role="img" aria-label="' + cheer + '">' +
-      '<span class="mascot-arm left"></span><span class="mascot-arm right"></span>' +
-      '<span class="mascot-body"><span class="mascot-eye left"></span><span class="mascot-eye right"></span><span class="mascot-mouth"></span><span class="mascot-cheek left"></span><span class="mascot-cheek right"></span></span>' +
-      '<span class="mascot-foot left"></span><span class="mascot-foot right"></span>' +
-      '<span class="mascot-extra extra-a"></span><span class="mascot-extra extra-b"></span><span class="mascot-extra extra-c"></span><span class="mascot-extra extra-d"></span>' +
+  function priorityMarkHtml(priority){
+    return '<span class="prio-mark" aria-hidden="true" style="background:' + prioColor(priority) + ';color:' + prioColor(priority) + '"></span>';
+  }
+
+  function taskCharacterHtml(task){
+    var key = characterKey(task.character, task.id), option = CHARACTER_OPTIONS[key];
+    return '<span class="task-character-zone" aria-hidden="true">' +
+      '<span class="task-character is-idle" data-card-roamer="' + task.id + '">' +
+        '<span class="task-character-shadow"></span>' +
+        '<span class="task-character-figure"><img class="task-character-img" src="' + option.src + '" alt="" draggable="false"></span>' +
+        '<span class="task-character-emote">✦</span>' +
+      '</span>' +
     '</span>';
   }
 
@@ -911,6 +934,7 @@
 
     return '' +
     '<div class="card' + dragCls + '" data-card="' + task.id + '" data-id="' + task.id + '"' + dragAttr + ' style="' + cardStyle + '">' +
+      taskCharacterHtml(task) +
       '<div class="check-wrap" data-check-wrap="' + task.id + '">' +
         '<button class="check" data-action="toggle" data-check="' + task.id + '" data-id="' + task.id + '" style="' + checkStyle + '" aria-label="완료 토글">' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="' + checkmarkStyle + '"><path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
@@ -922,7 +946,6 @@
         '<div class="meta-row">' + timeChip + repeatChip + streakChip + '</div>' +
       '</div>' +
       '<div class="card-right">' +
-        mascotHtml(task.priority) +
         '<span class="badge" style="' + badgeStyle + '">' + PRIO_LABEL[task.priority] + '</span>' +
         '<button class="edit-btn" data-action="edit" data-id="' + task.id + '" style="color:' + subColor + '" aria-label="편집">' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2 2 0 000-3l-1-1a2 2 0 00-3 0L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
@@ -985,7 +1008,7 @@
 
   function buildModal(){
     if (!state.showModal || !state.draft) return '';
-    var t = THEMES[state.theme], N = neon(), d = state.draft;
+    var t = THEMES[state.theme], N = neon(), d = state.draft, isRecDraft = !d.id && !!d.recommendationId;
     var sel = parseKey(state.selectedKey);
     var dateLabel = sel.getFullYear() + '년 ' + (sel.getMonth() + 1) + '월 ' + sel.getDate() + '일';
     var dayLabel = WD[sel.getDay()] + '요일';
@@ -1026,11 +1049,17 @@
       var st = s ? ('border:1.5px solid ' + acc + ';background:' + acc + '26;color:' + acc + ';')
                  : ('border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);');
       return '<button class="prio-btn" data-action="set-prio" data-prio="' + p[0] + '" style="' + st + '">' +
-        mascotHtml(p[0]) + p[1] + '</button>';
+        priorityMarkHtml(p[0]) + p[1] + '</button>';
     }).join('');
 
-    var timeRow = '<div class="cond-row" style="margin-bottom:20px">' +
-      '<input class="num-input time-input" data-field="time" type="time" value="' + esc(d.time || '') + '">' +
+    var characterRow = CHARACTER_KEYS.map(function(key){
+      var option = CHARACTER_OPTIONS[key], selected = characterKey(d.character, 0) === key;
+      return '<button class="character-btn' + (selected ? ' sel' : '') + '" data-action="set-character" data-character="' + key + '" aria-pressed="' + selected + '">' +
+        '<img class="character-preview" src="' + option.src + '" alt=""><span>' + option.label + '</span></button>';
+    }).join('');
+
+    var timeRow = '<div class="cond-row time-row" style="margin-bottom:20px">' +
+      buildTimePicker(d.time || '', 'time-') +
       (d.time ? '<button class="chip-clear" data-action="clear-time">지우기</button>' : '<span class="helper">미설정</span>') +
     '</div>';
 
@@ -1039,10 +1068,10 @@
     var modalAnim = state._modalAnim ? 'animation:slideUp .3s cubic-bezier(.22,1,.36,1);' : '';
 
     return '' +
-    '<div class="overlay" data-action="close-modal"' + overlayAnim + '>' +
+    '<div class="overlay' + (isRecDraft ? ' recommend-task-overlay' : '') + '" data-action="close-modal"' + overlayAnim + '>' +
       '<div class="modal" data-action="stop" style="' + modalAnim + '">' +
         '<div class="modal-head">' +
-          '<div class="modal-title">' + (d.id ? '할 일 편집' : '새 할 일 추가') + '</div>' +
+          '<div class="modal-title">' + (d.id ? '할 일 편집' : (isRecDraft ? '추천 루틴 수정' : '새 할 일 추가')) + '</div>' +
           '<button class="modal-close" data-action="close-modal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>' +
         '</div>' +
         '<div class="modal-date">📅 ' + dateLabel + ' · ' + dayLabel + '</div>' +
@@ -1056,9 +1085,11 @@
         '<button class="chip chip-full' + (d.mode === 'none' ? ' sel' : '') + '" data-action="set-mode" data-mode="none">반복 안 함 · 이 날 하루만</button>' +
         '<div class="mode-grid">' + modeGrid + '</div>' +
         cond +
+        '<div class="field-label">응원 캐릭터</div>' +
+        '<div class="character-row">' + characterRow + '</div>' +
         '<div class="field-label">중요도</div>' +
         '<div class="prio-row">' + prioRow + '</div>' +
-        '<button class="save-btn" data-action="save" style="box-shadow:' + saveGlow + '">저장하기</button>' +
+        '<button class="save-btn" data-action="save" style="box-shadow:' + saveGlow + '">' + (isRecDraft ? '수정해서 추가하기' : '저장하기') + '</button>' +
         (d.id ? '<button class="delete-btn" data-action="delete" data-id="' + d.id + '">삭제하기</button>' : '') +
       '</div>' +
     '</div>';
@@ -1221,7 +1252,9 @@
             '<button class="rec-ic" data-action="admin-edit-rec" data-index="' + idx + '" aria-label="편집">✎</button>' +
             '<button class="rec-ic danger" data-action="admin-del-rec" data-index="' + idx + '" aria-label="삭제">✕</button>' +
           '</div>')
-        : ('<button class="recommend-add' + (added ? ' added' : '') + '" data-action="add-recommendation" data-recommendation="' + esc(item.id) + '"' + (added ? ' disabled aria-disabled="true"' : '') + '>' + (added ? '추가됨' : '+ 추가') + '</button>');
+        : ('<div class="recommend-actions">' +
+            '<button class="recommend-edit" data-action="edit-recommendation" data-recommendation="' + esc(item.id) + '"' + (added ? ' disabled aria-disabled="true"' : '') + '>수정</button>' +
+            '<button class="recommend-add' + (added ? ' added' : '') + '" data-action="add-recommendation" data-recommendation="' + esc(item.id) + '"' + (added ? ' disabled aria-disabled="true"' : '') + '>' + (added ? '추가됨' : '+ 추가') + '</button></div>');
       return '<article class="recommend-card" style="animation-delay:' + (i * .045) + 's">' +
         '<div class="recommend-emoji" aria-hidden="true">' + esc(item.emoji || '✨') + '</div>' +
         '<div class="recommend-copy"><div class="recommend-name">' + esc(item.title) + '</div><div class="recommend-why">' + esc(item.why) + '</div>' +
@@ -1262,10 +1295,10 @@
     var prios = [['high','높음'],['medium','보통'],['low','낮음']].map(function(p){
       var acc = prioColor(p[0]); var s = e.priority === p[0];
       var st = s ? ('border:1.5px solid ' + acc + ';background:' + acc + '26;color:' + acc + ';') : ('border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);');
-      return '<button class="prio-btn" data-action="set-rec-prio" data-prio="' + p[0] + '" style="' + st + '">' + mascotHtml(p[0]) + p[1] + '</button>';
+      return '<button class="prio-btn" data-action="set-rec-prio" data-prio="' + p[0] + '" style="' + st + '">' + priorityMarkHtml(p[0]) + p[1] + '</button>';
     }).join('');
-    var timeRow = '<div class="cond-row" style="margin-bottom:20px">' +
-      '<input class="num-input time-input" data-field="rec-time" type="time" value="' + esc(e.time || '') + '">' +
+    var timeRow = '<div class="cond-row time-row" style="margin-bottom:20px">' +
+      buildTimePicker(e.time || '', 'rec-time-') +
       (e.time ? '<button class="chip-clear" data-action="clear-rec-time">지우기</button>' : '<span class="helper">미설정</span>') + '</div>';
     return '<div class="overlay rec-overlay" data-action="close-rec-editor">' +
       '<div class="modal" data-action="stop" style="animation:slideUp .3s cubic-bezier(.22,1,.36,1);">' +
@@ -1328,6 +1361,12 @@
   }
 
   function render(){
+    var pageX = window.scrollX || 0, pageY = window.scrollY || 0;
+    var oldModal = root.querySelector('.modal'), oldRecommend = root.querySelector('.recommend-scroll'), oldStats = root.querySelector('.stats-panel');
+    var modalScroll = oldModal ? oldModal.scrollTop : null;
+    var recommendScroll = oldRecommend ? oldRecommend.scrollTop : null;
+    var statsScroll = oldStats ? oldStats.scrollTop : null;
+    rememberCardRoamers();
     applyThemeVars();
     var list = activeTasks(state.selectedKey);
     var html = '<div class="app" data-neon="' + (neon() ? '1' : '0') + '" data-rec-open="' + (state.showRecommendations ? '1' : '0') + '">' +
@@ -1350,6 +1389,11 @@
     state._calAnim = false;
     state._modalAnim = false;
     state._recommendAnim = false;
+    var newModal = root.querySelector('.modal'), newRecommend = root.querySelector('.recommend-scroll'), newStats = root.querySelector('.stats-panel');
+    if (modalScroll != null && newModal) newModal.scrollTop = modalScroll;
+    if (recommendScroll != null && newRecommend) newRecommend.scrollTop = recommendScroll;
+    if (statsScroll != null && newStats) newStats.scrollTop = statsScroll;
+    try { window.scrollTo(pageX, pageY); } catch (_) {}
 
     if (state._focusTitle){
       state._focusTitle = false;
@@ -1370,6 +1414,7 @@
       state._focusRecommend = false;
       var rclose = root.querySelector('.recommend-close'); if (rclose) rclose.focus();
     }
+    syncCardRoamers();
   }
 
   // ---------- layered audio + feedback ----------
@@ -1422,6 +1467,24 @@
     } else if (kind === 'disable'){
       tone(ctx, 493.88, 0, .13, .021, 329.63, 'sine');
     }
+  }
+
+  function isAirdropTask(task){
+    if (!task) return false;
+    var tab = state.tabs.find(function(item){ return item.id === task.tabId; });
+    return !!(tab && /에어\s*드랍|air\s*drop/i.test(tab.name || ''));
+  }
+
+  function playAirdropRewardSound(){
+    var ctx = audioContext(); if (!ctx) return;
+    // Bright two-note "ka-ching" followed by short metallic coin-stack pings.
+    tone(ctx, 987.77, 0, .12, .042, 1318.51, 'triangle');
+    tone(ctx, 1567.98, .075, .22, .036, 2093, 'sine');
+    [0,.065,.13,.195,.26,.325,.39].forEach(function(delay, i){
+      var hz = 1760 + (i % 3) * 190 - i * 24;
+      tone(ctx, hz, .23 + delay, .09 + i * .006, .024 - i * .0018, hz * .94, i % 2 ? 'triangle' : 'sine');
+    });
+    tone(ctx, 246.94, .7, .16, .018, 196, 'triangle');
   }
 
   function prepareRichAudio(){
@@ -1706,20 +1769,21 @@
   }
 
   function spawnFireworksFinale(){
-    if (!motionAllowed()){ spawnCelebration(); return; }
-    var Ctor = fireworksCtor();
-    if (!Ctor){ spawnCelebration(); return; }
     var stage = document.createElement('div'); stage.className = 'fireworks-stage';
     stage.innerHTML = '<div class="perfect-title"><strong>PERFECT DAY</strong><span>오늘의 할 일 전부 완료</span></div>';
     document.body.appendChild(stage);
+    function clearStage(){ if (stage.parentNode) stage.parentNode.removeChild(stage); }
+    if (!motionAllowed()){ setTimeout(clearStage, 2000); return; }
+    var Ctor = fireworksCtor();
+    if (!Ctor){ spawnCelebration(); setTimeout(clearStage, 2000); return; }
     var fireworks = null;
     try {
       fireworks = new Ctor(stage, {autoresize:true,opacity:.72,acceleration:1.06,friction:.96,gravity:1.35,particles:96,traceLength:4,traceSpeed:12,explosion:10,intensity:54,flickering:68,lineStyle:'round',hue:{min:145,max:345},delay:{min:14,max:27},rocketsPoint:{min:12,max:88},sound:{enabled:false}});
       fireworks.start();
       setTimeout(function(){ try { if (fireworks.launch) fireworks.launch(9); } catch (_) {} }, 90);
-    } catch (_) { if (stage.parentNode) stage.parentNode.removeChild(stage); spawnCelebration(); return; }
-    setTimeout(function(){ try { fireworks.stop(); } catch (_) {} }, 3400);
-    setTimeout(function(){ try { if (fireworks.clear) fireworks.clear(); } catch (_) {} if (stage.parentNode) stage.parentNode.removeChild(stage); }, 4400);
+    } catch (_) { spawnCelebration(); setTimeout(clearStage, 2000); return; }
+    setTimeout(function(){ try { fireworks.stop(); } catch (_) {} }, 1700);
+    setTimeout(function(){ try { if (fireworks.clear) fireworks.clear(); } catch (_) {} clearStage(); }, 2000);
   }
 
   // ---------- actions ----------
@@ -1740,7 +1804,7 @@
     if (card){
       var title = card.querySelector('.title');
       if (title){ title.style.textDecoration = 'line-through'; title.style.textDecorationThickness = '1.5px'; title.style.color = 'var(--sub)'; }
-      setTimeout(function(){ if (card.isConnected) card.style.opacity = '.58'; }, motionAllowed() ? 520 : 0);
+      setTimeout(function(){ if (card.isConnected) card.style.opacity = '.58'; }, motionAllowed() ? (allComplete ? 1900 : 1250) : 0);
     }
     var count = root.querySelector('[data-progress-count]'); if (count) count.textContent = done;
     var ringPct = root.querySelector('.ring-pct'); if (ringPct) ringPct.textContent = Math.round(newPct * 100) + '%';
@@ -1749,14 +1813,14 @@
     animateProgress(total ? (done - 1) / total : 0, newPct, allComplete);
   }
 
-  function scheduleCompletionSettle(id){
+  function scheduleCompletionSettle(id, delay){
     if (pendingSettleIds.indexOf(id) === -1) pendingSettleIds.push(id);
     if (completionRenderTimer) clearTimeout(completionRenderTimer);
     completionRenderTimer = setTimeout(function(){
       completionRenderTimer = null;
       var ids = pendingSettleIds.slice(); pendingSettleIds = [];
       render(); ids.forEach(function(taskId){ animateCard(taskId, false); });
-    }, motionAllowed() ? 880 : 0);
+    }, motionAllowed() ? (delay || 1500) : 0);
   }
 
   function toggleRecommendations(force){
@@ -1770,6 +1834,18 @@
     render();
   }
 
+  function editRecommendationBeforeAdd(recommendationId){
+    var rec = currentRecs().find(function(item){ return item.id === recommendationId; });
+    if (!rec || recommendationAdded(rec)) return;
+    state.draft = {
+      id:null, recommendationId:rec.id, title:rec.title, memo:rec.memo || '', time:rec.time || '', mode:'daily', days:[], date:1, n:3,
+      priority:rec.priority, character:CHARACTER_KEYS[state.tasks.length % CHARACTER_KEYS.length],
+      tabId:state.activeTab === 'all' ? null : state.activeTab
+    };
+    state.showModal = true; state._modalAnim = true; state._focusTitle = true;
+    render();
+  }
+
   function addRecommendation(recommendationId){
     var rec = currentRecs().find(function(item){ return item.id === recommendationId; });
     if (!rec || recommendationAdded(rec)) return;
@@ -1777,6 +1853,7 @@
     while (state.tasks.some(function(task){ return task.id === newId; })) newId++;
     state.tasks.push({
       id:newId, title:rec.title, memo:rec.memo || '', time:rec.time || '', priority:rec.priority,
+      character:CHARACTER_KEYS[state.tasks.length % CHARACTER_KEYS.length],
       tabId:state.activeTab === 'all' ? null : state.activeTab,
       repeat:{mode:'daily'}, startKey:state.selectedKey, recommendationId:rec.id
     });
@@ -1802,22 +1879,30 @@
       var combo = registerCombo();
       var task = state.tasks.find(function(t){ return t.id === id; });
       var acc = prioColor(task.priority);
+      var airdropReward = isAirdropTask(task);
       var wrap = root.querySelector('[data-check-wrap="' + id + '"]');
       previewCompletedCard(id, acc, afterDone, afterList.length, newPct, allComplete);
       if (wrap) spawnEnergyBurst(wrap, acc);
+      if (airdropReward){ playAirdropRewardSound(); spawnCoinStack(id); }
       if (neon()){
         var card = root.querySelector('[data-card="' + id + '"]');
         if (card){ card.style.setProperty('--gl', acc); card.style.animation = 'neonFlash .78s ease'; }
       }
       if (allComplete){
         var allMessage = state.activeTab === 'all' ? '오늘의 할 일을 모두 끝냈어요! 🎉' : '이 목록의 할 일을 모두 끝냈어요! 🎉';
-        playRichSound('finale'); spawnFireworksFinale(); showToast(allMessage, true); announce(allMessage);
+        celebrateTaskBuddies(afterList.map(function(item){ return item.id; }), 5, true);
+        if (airdropReward) setTimeout(function(){ playRichSound('finale'); }, 900); else playRichSound('finale');
+        spawnFireworksFinale(); showToast(allMessage, true); announce(allMessage);
       } else if (combo === 3 || combo === 5 || combo === 7){
-        playRichSound('combo', combo); spawnComboConfetti(combo); announce(combo + '연속 콤보를 달성했어요.');
+        celebrateTaskBuddies([id], 3, false);
+        if (!airdropReward) playRichSound('combo', combo);
+        spawnComboConfetti(combo); announce(combo + '연속 콤보를 달성했어요.');
       } else {
-        playRichSound('complete', combo); announce('할 일을 완료했어요.');
+        celebrateTaskBuddies([id], 3, false);
+        if (!airdropReward) playRichSound('complete', combo);
+        announce('할 일을 완료했어요.');
       }
-      scheduleCompletionSettle(id);
+      scheduleCompletionSettle(id, allComplete ? 2100 : 1500);
     } else {
       if (completionRenderTimer){ clearTimeout(completionRenderTimer); completionRenderTimer = null; }
       pendingSettleIds = [];
@@ -1831,6 +1916,7 @@
   function openNew(){
     state.showModal = true; state.showRecommendations = false; state.showCal = false; state._modalAnim = true; state._focusTitle = true;
     state.draft = {id:null, title:'', memo:'', time:'', mode:'none', days:[], date:1, n:3, priority:'medium',
+                   character:CHARACTER_KEYS[state.tasks.length % CHARACTER_KEYS.length],
                    tabId:(state.activeTab === 'all' ? null : state.activeTab)};
     render();
   }
@@ -1839,7 +1925,7 @@
     if (!t) return;
     var r = t.repeat || {};
     state.draft = {id:t.id, title:t.title, memo:t.memo || '', time:t.time || '', mode:r.mode || 'none', days:(r.days || []).slice(),
-                   date:r.date || 1, n:r.n || 3, priority:t.priority, tabId:(t.tabId || null)};
+                   date:r.date || 1, n:r.n || 3, priority:t.priority, character:characterKey(t.character, t.id), tabId:(t.tabId || null)};
     state.showModal = true; state.showCal = false; state._modalAnim = true; state._focusTitle = true;
     render();
   }
@@ -1862,10 +1948,10 @@
     var tabId = d.tabId || null;
     if (d.id){
       state.tasks = state.tasks.map(function(t){
-        return t.id === d.id ? {id:t.id, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, tabId:tabId, startKey:t.startKey, recommendationId:t.recommendationId || null} : t;
+        return t.id === d.id ? {id:t.id, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, character:characterKey(d.character, t.id), tabId:tabId, startKey:t.startKey, recommendationId:t.recommendationId || null} : t;
       });
     } else {
-      state.tasks.push({id:savedId, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, tabId:tabId, startKey:state.selectedKey});
+      state.tasks.push({id:savedId, title:title, memo:memo, time:time, repeat:repeat, priority:d.priority, character:characterKey(d.character, savedId), tabId:tabId, startKey:state.selectedKey, recommendationId:d.recommendationId || null});
     }
     state.showModal = false; state.draft = null; save(); render();
     playSound('save'); animateCard(savedId, isNew);
@@ -1956,6 +2042,7 @@
       case 'toggle-recommendations': toggleRecommendations(); break;
       case 'close-recommendations': toggleRecommendations(false); break;
       case 'set-recommend-filter': state.recommendationFilter = el.getAttribute('data-filter') || 'all'; render(); break;
+      case 'edit-recommendation': editRecommendationBeforeAdd(el.getAttribute('data-recommendation')); break;
       case 'add-recommendation': addRecommendation(el.getAttribute('data-recommendation')); break;
       case 'admin-add-rec': openRecEditor(null); break;
       case 'admin-edit-rec': openRecEditor(Number(el.getAttribute('data-index'))); break;
@@ -1989,6 +2076,8 @@
         } break;
       case 'set-prio':
         if (state.draft){ state.draft.priority = el.getAttribute('data-prio'); render(); } break;
+      case 'set-character':
+        if (state.draft){ state.draft.character = characterKey(el.getAttribute('data-character'), 0); render(); } break;
       case 'set-draft-tab':
         if (state.draft){ var dv = el.getAttribute('data-tab'); state.draft.tabId = dv === '' ? null : dv; render(); } break;
       case 'set-tab':
@@ -2043,12 +2132,19 @@
     else if (f === 'date') state.draft.date = Number(el.value) || 1;
     else if (f === 'n') state.draft.n = Number(el.value) || 1;
   });
-  // the time picker needs a re-render so the "지우기 / 미설정" affordance updates
+  function timeValueFromPicker(picker){
+    if (!picker) return '';
+    var period = picker.querySelector('[data-field$="period"]');
+    var hour = picker.querySelector('[data-field$="hour"]');
+    var minute = picker.querySelector('[data-field$="minute"]');
+    return period && hour && minute ? composeTime(period.value, hour.value, minute.value) : '';
+  }
+  // Finite select lists replace the browser's repeating wheel-style time picker.
   root.addEventListener('change', function(e){
-    var el = e.target.closest('[data-field="time"]');
-    if (el && state.draft){ state.draft.time = el.value; render(); return; }
-    var re = e.target.closest('[data-field="rec-time"]');
-    if (re && state.recEditor){ state.recEditor.time = re.value; render(); }
+    var picker = e.target.closest('[data-time-picker]');
+    if (!picker) return;
+    if (picker.getAttribute('data-time-picker') === 'time-' && state.draft){ state.draft.time = timeValueFromPicker(picker); render(); return; }
+    if (picker.getAttribute('data-time-picker') === 'rec-time-' && state.recEditor){ state.recEditor.time = timeValueFromPicker(picker); render(); }
   });
 
   root.addEventListener('keydown', function(e){
@@ -2116,70 +2212,160 @@
     if (state.editingTab && !e.target.closest('.tab-add-wrap') && !e.target.closest('[data-tab-name]')){ cancelEditTab(); return; }
   });
 
-  // ---------- roaming buddy (walks / runs / dances across the list area) ----------
-  var roamer = null, roamLastTs = 0;
-  function pickRoamState(){
+  // ---------- independent task-card buddies ----------
+  var cardRoamers = [], cardRoamerMemory = {}, cardRoamFrame = null, cardRoamLastTs = 0;
+  function cardRoamSpeed(stateName){ return stateName === 'run' ? 52 : (stateName === 'walk' ? 22 : 0); }
+  function pickCardRoamState(){
     var r = Math.random();
-    if (r < 0.52) return 'walk';
-    if (r < 0.72) return 'run';
-    if (r < 0.93) return 'dance';
+    if (r < 0.43) return 'walk';
+    if (r < 0.58) return 'run';
+    if (r < 0.77) return 'dance';
+    if (r < 0.94) return 'cheer';
     return 'idle';
   }
-  function scheduleRoamState(now){
-    var s = pickRoamState(), dur;
-    if (s === 'walk') dur = 2600 + Math.random() * 3400;
-    else if (s === 'run') dur = 1100 + Math.random() * 1400;
-    else if (s === 'dance') dur = 1900 + Math.random() * 2100;
-    else dur = 900 + Math.random() * 1300;
-    roamer.state = s;
-    roamer.speed = s === 'run' ? 90 : (s === 'walk' ? 37 : 0);
-    roamer.until = now + dur;
-    roamer.el.className = 'roam-mascot is-' + s;
-    if ((s === 'walk' || s === 'run') && Math.random() < 0.4) roamer.dir *= -1;
+  function scheduleCardRoamState(buddy, now){
+    var s = pickCardRoamState(), dur;
+    if (s === 'walk') dur = 2400 + Math.random() * 2400;
+    else if (s === 'run') dur = 900 + Math.random() * 900;
+    else if (s === 'dance') dur = 1500 + Math.random() * 1200;
+    else if (s === 'cheer') dur = 1200 + Math.random() * 1100;
+    else dur = 800 + Math.random() * 900;
+    buddy.state = s;
+    buddy.speed = cardRoamSpeed(s);
+    buddy.until = now + dur;
+    buddy.celebrateUntil = 0; buddy.celebrateJumps = 0;
+    buddy.el.className = 'task-character is-' + s;
+    if ((s === 'walk' || s === 'run') && Math.random() < .42) buddy.dir *= -1;
   }
-  function roamTick(ts){
-    if (!roamer) return;
-    if (!roamLastTs) roamLastTs = ts;
-    var dt = Math.min(60, ts - roamLastTs) / 1000; roamLastTs = ts;
+  function cardRoamBounds(buddy){
+    var rawMax = Math.max(0, buddy.zone.clientWidth - buddy.el.offsetWidth - 2);
+    var inset = Math.min(22, rawMax * .18);
+    return {
+      minX:inset,
+      maxX:Math.max(inset, rawMax - inset),
+      y:Math.max(0, buddy.zone.clientHeight - buddy.el.offsetHeight - 1)
+    };
+  }
+  function rememberCardRoamers(){
+    if (!cardRoamers || !cardRoamers.length) return;
+    var now = performance.now();
+    cardRoamers.forEach(function(buddy){
+      if (!buddy || !buddy.zone || !buddy.el) return;
+      var bounds = cardRoamBounds(buddy), span = bounds.maxX - bounds.minX;
+      cardRoamerMemory[buddy.taskId] = {
+        ratio:span > 0 ? Math.max(0, Math.min(1, (buddy.x - bounds.minX) / span)) : .5,
+        dir:buddy.dir, state:buddy.state, remaining:Math.max(120, buddy.until - now),
+        celebrateRemaining:buddy.celebrateUntil ? Math.max(0, buddy.celebrateUntil - now) : 0,
+        celebrateJumps:buddy.celebrateJumps || 0
+      };
+    });
+  }
+  function syncCardRoamers(){
+    cardRoamers = Array.prototype.map.call(root.querySelectorAll('[data-card-roamer]'), function(el, index){
+      var zone = el.closest('.task-character-zone');
+      var taskId = el.getAttribute('data-card-roamer'), memory = cardRoamerMemory[taskId];
+      var buddy = {taskId:taskId,el:el,zone:zone,x:0,y:0,dir:memory ? memory.dir : (index % 2 ? -1 : 1),state:'idle',speed:0,until:0,celebrateUntil:0,celebrateJumps:0};
+      var bounds = cardRoamBounds(buddy), span = bounds.maxX - bounds.minX, now = performance.now();
+      buddy.x = memory ? bounds.minX + span * memory.ratio : bounds.minX + span * Math.random();
+      buddy.y = bounds.y;
+      if (memory && memory.celebrateRemaining > 0){
+        buddy.state = 'celebrate'; buddy.celebrateJumps = memory.celebrateJumps || 3; buddy.celebrateUntil = now + memory.celebrateRemaining; buddy.until = buddy.celebrateUntil;
+        el.className = 'task-character is-celebrate-' + buddy.celebrateJumps;
+      } else if (memory){
+        buddy.state = memory.state === 'celebrate' ? 'idle' : memory.state;
+        buddy.speed = cardRoamSpeed(buddy.state); buddy.until = now + memory.remaining;
+        el.className = 'task-character is-' + buddy.state;
+      } else {
+        scheduleCardRoamState(buddy, now - Math.random() * 900);
+      }
+      el.style.transform = 'translate3d(' + Math.round(buddy.x) + 'px,' + Math.round(buddy.y) + 'px,0) scaleX(' + buddy.dir + ')';
+      return buddy;
+    });
+    cardRoamLastTs = 0;
+    if (!motionAllowed()){
+      if (cardRoamFrame) cancelAnimationFrame(cardRoamFrame);
+      cardRoamFrame = null;
+      cardRoamers.forEach(function(buddy){
+        var bounds = cardRoamBounds(buddy);
+        buddy.el.className = 'task-character is-idle';
+        buddy.el.style.transform = 'translate3d(' + Math.round((bounds.minX + bounds.maxX) / 2) + 'px,' + Math.round(bounds.y) + 'px,0)';
+      });
+      return;
+    }
+    if (!cardRoamFrame && cardRoamers.length) cardRoamFrame = requestAnimationFrame(cardRoamTick);
+  }
+  function cardRoamTick(ts){
+    if (!cardRoamers.length){ cardRoamFrame = null; return; }
+    if (!cardRoamLastTs) cardRoamLastTs = ts;
+    var dt = Math.min(60, ts - cardRoamLastTs) / 1000; cardRoamLastTs = ts;
     var paused = state.showModal || state.showRecommendations || state.showStats;
-    var region = root.querySelector('.list') || root.querySelector('.empty') || root.querySelector('.wrap');
-    if (paused || !region){
-      roamer.el.style.opacity = '0';
-      if (ts >= roamer.until) scheduleRoamState(ts);
-      requestAnimationFrame(roamTick); return;
-    }
-    var rect = region.getBoundingClientRect();
-    var minX = rect.left + 4, maxX = rect.right - roamer.w - 4;
-    if (maxX < minX) maxX = minX;
-    var baseY = Math.min(rect.bottom - 12, window.innerHeight - 26);
-    baseY = Math.max(baseY, rect.top + 8);
-    roamer.y = baseY - 30;
-    if (roamer.state === 'walk' || roamer.state === 'run'){
-      roamer.x += roamer.dir * roamer.speed * dt;
-      if (roamer.x <= minX){ roamer.x = minX; roamer.dir = 1; }
-      else if (roamer.x >= maxX){ roamer.x = maxX; roamer.dir = -1; }
-    } else {
-      if (roamer.x < minX) roamer.x = minX;
-      else if (roamer.x > maxX) roamer.x = maxX;
-    }
-    roamer.el.style.opacity = '1';
-    roamer.el.style.transform = 'translate3d(' + Math.round(roamer.x) + 'px,' + Math.round(roamer.y) + 'px,0) scaleX(' + roamer.dir + ')';
-    if (ts >= roamer.until) scheduleRoamState(ts);
-    requestAnimationFrame(roamTick);
+    cardRoamers = cardRoamers.filter(function(buddy){
+      if (!buddy.el.isConnected || !buddy.zone.isConnected) return false;
+      var bounds = cardRoamBounds(buddy);
+      buddy.y = bounds.y;
+      if (buddy.celebrateUntil && ts < buddy.celebrateUntil){
+        buddy.el.style.transform = 'translate3d(' + Math.round(buddy.x) + 'px,' + Math.round(buddy.y) + 'px,0) scaleX(' + buddy.dir + ')';
+        return true;
+      }
+      if (buddy.celebrateUntil){ buddy.celebrateUntil = 0; buddy.celebrateJumps = 0; scheduleCardRoamState(buddy, ts); }
+      if (!paused && (buddy.state === 'walk' || buddy.state === 'run')){
+        buddy.x += buddy.dir * buddy.speed * dt;
+        if (buddy.x <= bounds.minX){ buddy.x = bounds.minX; buddy.dir = 1; }
+        else if (buddy.x >= bounds.maxX){ buddy.x = bounds.maxX; buddy.dir = -1; }
+      } else {
+        buddy.x = Math.max(bounds.minX, Math.min(bounds.maxX, buddy.x));
+      }
+      buddy.el.style.transform = 'translate3d(' + Math.round(buddy.x) + 'px,' + Math.round(buddy.y) + 'px,0) scaleX(' + buddy.dir + ')';
+      if (!paused && ts >= buddy.until) scheduleCardRoamState(buddy, ts);
+      return true;
+    });
+    cardRoamFrame = requestAnimationFrame(cardRoamTick);
   }
-  function initRoamer(){
-    if (roamer || !motionAllowed()) return;
-    var el = document.createElement('div');
-    el.className = 'roam-mascot is-walk';
-    el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<span class="roam-shadow"></span><span class="roam-inner">' +
-      '<span class="roam-arm left"></span><span class="roam-arm right"></span>' +
-      '<span class="roam-body"><span class="roam-eye left"></span><span class="roam-eye right"></span><span class="roam-cheek left"></span><span class="roam-cheek right"></span><span class="roam-mouth"></span></span>' +
-      '<span class="roam-foot left"></span><span class="roam-foot right"></span>' +
-    '</span>';
-    document.body.appendChild(el);
-    roamer = { el:el, x:80, y:0, dir:1, state:'walk', speed:37, until:0, w:30 };
-    requestAnimationFrame(roamTick);
+
+  function celebrateTaskBuddies(taskIds, jumps, grand){
+    var wanted = taskIds.map(String), buddies = cardRoamers.filter(function(buddy){ return wanted.indexOf(String(buddy.taskId)) !== -1; });
+    if (!buddies.length) return;
+    var step = 360, now = performance.now(), duration = jumps * step + 90;
+    buddies.forEach(function(buddy){
+      buddy.state = 'celebrate'; buddy.speed = 0; buddy.celebrateJumps = jumps; buddy.celebrateUntil = now + duration; buddy.until = buddy.celebrateUntil;
+      buddy.el.className = 'task-character is-celebrate-' + jumps;
+    });
+    if (!motionAllowed()) return;
+    var layer = document.createElement('div'); layer.className = 'buddy-firework-layer'; document.body.appendChild(layer);
+    var pal = BURST_PAL[state.theme] || BURST_PAL.light;
+    function fireRound(){
+      buddies.forEach(function(buddy){
+        if (!buddy.el.isConnected) return;
+        var rect = buddy.el.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height * .3;
+        var count = grand ? 11 : 8;
+        for (var p = 0; p < count; p++){
+          var particle = document.createElement('span'), angle = Math.PI * 2 * p / count + Math.random() * .25, dist = (grand ? 25 : 19) + Math.random() * (grand ? 23 : 17);
+          var size = 3 + Math.random() * 4, color = pal[Math.floor(Math.random() * pal.length)];
+          particle.className = 'buddy-firework-particle';
+          particle.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + (Math.random() < .45 ? size * 1.8 : size) + 'px;border-radius:' + (Math.random() < .45 ? '50%' : '2px') + ';background:' + color + ';box-shadow:0 0 6px ' + color + ';';
+          particle.style.setProperty('--dx', Math.cos(angle) * dist + 'px'); particle.style.setProperty('--dy', Math.sin(angle) * dist + 'px'); particle.style.setProperty('--rot', (Math.random() * 520 - 260) + 'deg');
+          layer.appendChild(particle);
+        }
+      });
+    }
+    for (var round = 0; round < jumps; round++) setTimeout(fireRound, round * step + 105);
+    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, duration + 780);
+  }
+
+  function spawnCoinStack(taskId){
+    if (!motionAllowed()) return;
+    var buddy = cardRoamers.find(function(item){ return String(item.taskId) === String(taskId); });
+    var anchor = buddy && buddy.el.isConnected ? buddy.el : root.querySelector('[data-card="' + taskId + '"]');
+    if (!anchor) return;
+    var rect = anchor.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height * .48;
+    var layer = document.createElement('div'); layer.className = 'coin-stack-layer'; document.body.appendChild(layer);
+    for (var i = 0; i < 8; i++){
+      var coin = document.createElement('span'); coin.className = 'reward-coin'; coin.textContent = '₩';
+      coin.style.left = (x + (i % 2 ? 4 : -4) + (Math.random() * 4 - 2)) + 'px'; coin.style.top = y + 'px';
+      coin.style.setProperty('--land-y', (12 - Math.floor(i / 2) * 4) + 'px'); coin.style.animationDelay = (i * .075) + 's';
+      layer.appendChild(coin);
+    }
+    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1600);
   }
 
   // ---------- init ----------
@@ -2187,7 +2373,6 @@
   if (!load()) seed();
   loadDeployedRecs();
   render();
-  initRoamer();
 })();
 </script>
 </body>

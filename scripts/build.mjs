@@ -20,6 +20,14 @@ for (const name of soundFiles) {
     body: (await readFile(path.join(soundDir, name))).toString('base64')
   };
 }
+const characterDir = path.join(projectDir, 'assets', 'characters');
+const characterFiles = (await readdir(characterDir)).filter((name) => name.endsWith('.png'));
+for (const name of characterFiles) {
+  assets[`/assets/characters/${name}`] = {
+    contentType: 'image/png',
+    body: (await readFile(path.join(characterDir, name))).toString('base64')
+  };
+}
 
 const worker = `const html = ${JSON.stringify(html)};
 const assets = ${JSON.stringify(assets)};
