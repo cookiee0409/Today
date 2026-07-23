@@ -36,7 +36,8 @@
   @keyframes finaleFlash { 0%,100%{opacity:0} 12%{opacity:.75} 30%{opacity:.08} 48%{opacity:.35} 70%{opacity:0} }
   @keyframes recommendSlide { from{transform:translateX(104%)} to{transform:translateX(0)} }
   @keyframes recommendCardIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
-  @keyframes characterStateSwap { from{opacity:.08} to{opacity:1} }
+  @keyframes charJump { 0%,100%{transform:translateY(0)} 38%{transform:translateY(-6px)} 58%{transform:translateY(0)} 72%{transform:translateY(-2px)} 86%{transform:translateY(0)} }
+  @keyframes charSway { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
   @keyframes charCelebrate { 0%,100%{transform:translateY(0) scale(1)} 45%{transform:translateY(-9px) scale(1.07)} 70%{transform:translateY(1px) scale(.98)} }
   @keyframes buddyFireworkFly { 0%{transform:translate(-50%,-50%) scale(.25);opacity:1} 72%{opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);opacity:0} }
 
@@ -127,12 +128,13 @@
   .badge{font-size:12px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border-radius:999px;white-space:nowrap;}
   .prio-mark{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;box-shadow:0 2px 0 color-mix(in srgb,currentColor 24%,transparent);}
 
-  /* Stationary task characters swap between five complete activity drawings. */
+  /* Stationary task characters use content-matched drawings with in-place motion. */
   .task-character-zone{position:absolute;left:44%;right:150px;top:5px;bottom:5px;z-index:1;overflow:visible;border-radius:16px;pointer-events:none;display:flex;align-items:center;justify-content:center;}
   .task-character{position:relative;flex:none;width:64px;height:64px;opacity:1;}
   .task-character-figure{position:absolute;inset:0;transform-origin:50% 92%;}
   .task-character-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 2px 2px rgba(36,48,68,.16));user-select:none;backface-visibility:hidden;}
-  .task-character-img.state-swap{animation:characterStateSwap .24s ease-out;}
+  .task-character.is-jump .task-character-figure{animation:charJump 1.35s ease-in-out infinite;}
+  .task-character.is-sway .task-character-figure{animation:charSway 2.2s ease-in-out infinite;}
   .task-character.is-celebrate .task-character-figure{animation:charCelebrate .4s cubic-bezier(.22,.78,.3,1) 4;}
   .buddy-firework-layer{position:fixed;inset:0;z-index:88;pointer-events:none;overflow:hidden;}
   .buddy-firework-particle{position:fixed;display:block;pointer-events:none;animation:buddyFireworkFly .7s cubic-bezier(.15,.7,.3,1) forwards;}
@@ -465,7 +467,7 @@
     c:{label:'액티브',src:'assets/characters/character-c.png'}
   };
   var CHARACTER_KEYS = ['a','b','c'];
-  // Each character has five complete, stationary activity drawings.
+  // Each character has five complete activity drawings, selected from task content.
   var ACTIVITIES = [
     ['reading','독서'],
     ['workout','운동'],
@@ -474,7 +476,13 @@
     ['work','업무']
   ];
   var ACTIVITY_KEYS = ACTIVITIES.map(function(a){ return a[0]; });
-  var characterActivity = Object.create(null);
+  var ACTIVITY_RULES = [
+    ['workout',['스트레칭','운동','헬스','홈트','요가','필라테스','산책','걷기','러닝','달리기','조깅','자전거','수영','등산','스쿼트','푸시업','플랭크','체조','workout','exercise','running','walking']],
+    ['reading',['독서','책 읽','읽기','읽어','공부','학습','복습','예습','암기','강의','수업','외국어','영어','일본어','중국어','자격증','study','reading']],
+    ['rest',['휴식','쉬기','낮잠','수면','잠자','취침','명상','호흡','멍때리','리프레시','힐링','relax','rest','nap','sleep']],
+    ['work',['업무','회의','미팅','프로젝트','기획','이메일','메일','보고서','문서','자료','제안서','발표','디자인','개발','코딩','버그','배포','검토','리뷰','고객','거래처','마감','제출','초안','작업','회고','work','meeting','email','report','project']],
+    ['daily',['일상','데일리','청소','정리','장보기','쇼핑','요리','식사','아침','점심','저녁','약','영양제','물 마시','샤워','세탁','설거지','택배','지출','가계부','일기','기록','계획','할 일','루틴','생활','daily']]
+  ];
   var PRIO_COLORS = {
     neon:       {high:'#FF2D95',medium:'#FFD23F',low:'#16F5C7'},
     neonPastel: {high:'#FF9EC4',medium:'#FFE59E',low:'#9EF5D5'},
@@ -644,6 +652,32 @@
   }
   function characterStateSrc(style, activity){
     return 'assets/characters/states/character-' + style + '-' + activity + '.png';
+  }
+  function keywordScore(text, keywords){
+    var score = 0;
+    for (var i = 0; i < keywords.length; i++){
+      if (text.indexOf(keywords[i]) !== -1) score += 1;
+    }
+    return score;
+  }
+  function inferTaskActivity(task){
+    var title = String(task.title || '').toLowerCase();
+    var memo = String(task.memo || '').toLowerCase();
+    var bestActivity = 'daily', bestScore = 0;
+    for (var i = 0; i < ACTIVITY_RULES.length; i++){
+      var rule = ACTIVITY_RULES[i];
+      var score = keywordScore(title, rule[1]) * 3 + keywordScore(memo, rule[1]);
+      if (score > bestScore){
+        bestActivity = rule[0];
+        bestScore = score;
+      }
+    }
+    return bestActivity;
+  }
+  function characterMotion(activity, taskId){
+    if (activity === 'workout') return 'is-jump';
+    if (activity === 'reading' || activity === 'rest' || activity === 'work') return 'is-sway';
+    return Math.abs(Number(taskId) || 0) % 2 ? 'is-jump' : 'is-sway';
   }
   function preloadCharacterStates(){
     CHARACTER_KEYS.forEach(function(style){
@@ -966,15 +1000,12 @@
   }
 
   function taskCharacterHtml(task){
-    var style = characterKey(task.character, task.id), cacheKey = String(task.id);
-    var rememberedAct = characterActivity[cacheKey];
-    var startAct = ACTIVITY_KEYS.indexOf(rememberedAct) !== -1
-      ? rememberedAct
-      : ACTIVITY_KEYS[(Math.abs(Number(task.id) || 0)) % ACTIVITY_KEYS.length];
-    characterActivity[cacheKey] = startAct;
+    var style = characterKey(task.character, task.id);
+    var activity = inferTaskActivity(task);
+    var motion = characterMotion(activity, task.id);
     return '<span class="task-character-zone" aria-hidden="true">' +
-      '<span class="task-character" data-char="' + task.id + '" data-char-style="' + style + '" data-activity="' + startAct + '">' +
-        '<span class="task-character-figure"><img class="task-character-img" data-char-image src="' + characterStateSrc(style, startAct) + '" alt="" draggable="false"></span>' +
+      '<span class="task-character ' + motion + '" data-char="' + task.id + '" data-char-style="' + style + '" data-activity="' + activity + '" data-motion="' + motion + '">' +
+        '<span class="task-character-figure"><img class="task-character-img" data-char-image src="' + characterStateSrc(style, activity) + '" alt="" draggable="false"></span>' +
       '</span>' +
     '</span>';
   }
@@ -1572,7 +1603,6 @@
       state._focusRecommend = false;
       var rclose = root.querySelector('.recommend-close'); if (rclose) rclose.focus();
     }
-    startCharacterCycle();
   }
 
   // ---------- layered audio + feedback ----------
@@ -2470,48 +2500,27 @@
     if (state.editingTab && !e.target.closest('.tab-add-wrap') && !e.target.closest('[data-tab-name]')){ cancelEditTab(); return; }
   });
 
-  // ---------- task-card characters (stationary, swap drawings every five seconds) ----------
-  var charTimers = [];
-  function stopCharacterCycle(){ charTimers.forEach(clearInterval); charTimers = []; }
-  function randomActivity(exclude){
-    var pool = ACTIVITY_KEYS.filter(function(a){ return a !== exclude; });
-    return pool[Math.floor(Math.random() * pool.length)] || ACTIVITY_KEYS[0];
-  }
+  // ---------- task-card characters (content-matched drawing + in-place motion) ----------
   function applyCharacter(el, activity, celebrate){
     el.setAttribute('data-activity', activity);
-    characterActivity[String(el.getAttribute('data-char'))] = activity;
     var image = el.querySelector('[data-char-image]');
     var nextSrc = characterStateSrc(el.getAttribute('data-char-style'), activity);
     if (image && image.getAttribute('src') !== nextSrc){
       image.setAttribute('src', nextSrc);
-      if (motionAllowed()){
-        image.classList.remove('state-swap');
-        void image.offsetWidth;
-        image.classList.add('state-swap');
-      }
     }
-    el.className = 'task-character' + (celebrate ? ' is-celebrate' : '');
-  }
-  function scheduleCharacter(el){
-    var t = setInterval(function(){
-      if (!el.isConnected){ clearInterval(t); return; }
-      applyCharacter(el, randomActivity(el.getAttribute('data-activity')), false);
-    }, 5000);
-    charTimers.push(t);
-  }
-  function startCharacterCycle(){
-    stopCharacterCycle();
-    var els = root.querySelectorAll('[data-char]');
-    Array.prototype.forEach.call(els, function(el){
-      el.className = 'task-character';
-      scheduleCharacter(el);
-    });
+    var motion = el.getAttribute('data-motion') || 'is-sway';
+    el.className = 'task-character ' + (celebrate ? 'is-celebrate' : motion);
+    if (celebrate){
+      setTimeout(function(){
+        if (el.isConnected) el.className = 'task-character ' + motion;
+      }, 1700);
+    }
   }
   function celebrateTaskBuddies(taskIds, jumps, grand){
     var wanted = taskIds.map(String);
     var els = Array.prototype.filter.call(root.querySelectorAll('[data-char]'), function(el){ return wanted.indexOf(String(el.getAttribute('data-char'))) !== -1; });
     if (!els.length) return;
-    els.forEach(function(el){ applyCharacter(el, 'daily', true); });
+    els.forEach(function(el){ applyCharacter(el, el.getAttribute('data-activity') || 'daily', true); });
     if (!motionAllowed()) return;
     var step = 360, duration = jumps * step + 90;
     var layer = document.createElement('div'); layer.className = 'buddy-firework-layer'; document.body.appendChild(layer);
