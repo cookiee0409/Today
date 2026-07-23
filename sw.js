@@ -1,9 +1,24 @@
 /* 오늘의 할일 — service worker (offline app shell + runtime cache) */
-var CACHE = 'oneul-v1';
+var CACHE = 'oneul-v2';
 var PRECACHE = [
   './', './index.html', './recommendations.json', './manifest.webmanifest',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/icon-maskable-512.png',
   './assets/characters/character-a.png', './assets/characters/character-b.png', './assets/characters/character-c.png',
+  './assets/characters/states/character-a-reading.png',
+  './assets/characters/states/character-a-workout.png',
+  './assets/characters/states/character-a-daily.png',
+  './assets/characters/states/character-a-rest.png',
+  './assets/characters/states/character-a-work.png',
+  './assets/characters/states/character-b-reading.png',
+  './assets/characters/states/character-b-workout.png',
+  './assets/characters/states/character-b-daily.png',
+  './assets/characters/states/character-b-rest.png',
+  './assets/characters/states/character-b-work.png',
+  './assets/characters/states/character-c-reading.png',
+  './assets/characters/states/character-c-workout.png',
+  './assets/characters/states/character-c-daily.png',
+  './assets/characters/states/character-c-rest.png',
+  './assets/characters/states/character-c-work.png',
   './assets/sfx/click1.wav', './assets/sfx/rollover3.wav', './assets/sfx/switch18.wav'
 ];
 

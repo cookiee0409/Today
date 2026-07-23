@@ -25,13 +25,22 @@ for (const name of soundFiles) {
   };
 }
 const characterDir = path.join(projectDir, 'assets', 'characters');
-const characterFiles = (await readdir(characterDir)).filter((name) => name.endsWith('.png'));
-for (const name of characterFiles) {
-  assets[`/assets/characters/${name}`] = {
-    contentType: 'image/png',
-    body: (await readFile(path.join(characterDir, name))).toString('base64')
-  };
+async function addCharacterAssets(dir, urlDir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const filePath = path.join(dir, entry.name);
+    const assetPath = `${urlDir}/${entry.name}`;
+    if (entry.isDirectory()) {
+      await addCharacterAssets(filePath, assetPath);
+    } else if (entry.name.endsWith('.png')) {
+      assets[assetPath] = {
+        contentType: 'image/png',
+        body: (await readFile(filePath)).toString('base64')
+      };
+    }
+  }
 }
+await addCharacterAssets(characterDir, '/assets/characters');
 try {
   const iconDir = path.join(projectDir, 'assets', 'icons');
   const iconFiles = (await readdir(iconDir)).filter((name) => name.endsWith('.png'));

@@ -36,11 +36,8 @@
   @keyframes finaleFlash { 0%,100%{opacity:0} 12%{opacity:.75} 30%{opacity:.08} 48%{opacity:.35} 70%{opacity:0} }
   @keyframes recommendSlide { from{transform:translateX(104%)} to{transform:translateX(0)} }
   @keyframes recommendCardIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
-  @keyframes charJump { 0%,100%{transform:translateY(0)} 28%{transform:translateY(-7px)} 52%{transform:translateY(0)} 64%{transform:translateY(-2px)} 78%{transform:translateY(0)} }
-  @keyframes charSway { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
-  @keyframes charIdle { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-1.5px) scale(1.02)} }
+  @keyframes characterStateSwap { from{opacity:.08} to{opacity:1} }
   @keyframes charCelebrate { 0%,100%{transform:translateY(0) scale(1)} 45%{transform:translateY(-9px) scale(1.07)} 70%{transform:translateY(1px) scale(.98)} }
-  @keyframes propPop { 0%{transform:scale(.4);opacity:.2} 60%{transform:scale(1.18)} 100%{transform:scale(1);opacity:1} }
   @keyframes buddyFireworkFly { 0%{transform:translate(-50%,-50%) scale(.25);opacity:1} 72%{opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);opacity:0} }
 
   *{box-sizing:border-box}
@@ -130,16 +127,12 @@
   .badge{font-size:12px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border-radius:999px;white-space:nowrap;}
   .prio-mark{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;box-shadow:0 2px 0 color-mix(in srgb,currentColor 24%,transparent);}
 
-  /* Each task shows a stationary character; a small activity prop beside it swaps every few seconds. */
+  /* Stationary task characters swap between five complete activity drawings. */
   .task-character-zone{position:absolute;left:44%;right:150px;top:5px;bottom:5px;z-index:1;overflow:visible;border-radius:16px;pointer-events:none;display:flex;align-items:center;justify-content:center;}
-  .task-character{position:relative;flex:none;width:52px;height:58px;opacity:1;will-change:transform;}
+  .task-character{position:relative;flex:none;width:64px;height:64px;opacity:1;}
   .task-character-figure{position:absolute;inset:0;transform-origin:50% 92%;}
   .task-character-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 2px 2px rgba(36,48,68,.16));user-select:none;backface-visibility:hidden;}
-  .task-character-prop{position:absolute;top:-7px;right:-11px;z-index:2;width:23px;height:23px;border-radius:50%;background:var(--surface);border:1px solid var(--field-border);box-shadow:0 2px 6px rgba(20,25,45,.16);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;}
-  .task-character-prop.pop{animation:propPop .34s cubic-bezier(.22,1.2,.36,1);}
-  .task-character.is-jump .task-character-figure{animation:charJump .95s ease-in-out infinite;}
-  .task-character.is-sway .task-character-figure{animation:charSway 1.9s ease-in-out infinite;}
-  .task-character.is-idle .task-character-figure{animation:charIdle 2.4s ease-in-out infinite;}
+  .task-character-img.state-swap{animation:characterStateSwap .24s ease-out;}
   .task-character.is-celebrate .task-character-figure{animation:charCelebrate .4s cubic-bezier(.22,.78,.3,1) 4;}
   .buddy-firework-layer{position:fixed;inset:0;z-index:88;pointer-events:none;overflow:hidden;}
   .buddy-firework-particle{position:fixed;display:block;pointer-events:none;animation:buddyFireworkFly .7s cubic-bezier(.15,.7,.3,1) forwards;}
@@ -382,7 +375,7 @@
     .card{padding:16px 18px;gap:14px;}
     .card-right{gap:5px;}
     .task-character-zone{left:48%;right:118px;top:4px;bottom:4px;border-radius:14px;}
-    .task-character{width:46px;height:52px;}
+    .task-character{width:56px;height:56px;}
     .character-btn{flex-direction:column;gap:2px;padding:7px 5px;font-size:11.5px;}
     .character-preview{width:32px;height:38px;}
     .check{width:26px;height:26px;}
@@ -472,16 +465,16 @@
     c:{label:'액티브',src:'assets/characters/character-c.png'}
   };
   var CHARACTER_KEYS = ['a','b','c'];
-  // Each task's character keeps a small activity prop beside it, swapped every few seconds.
+  // Each character has five complete, stationary activity drawings.
   var ACTIVITIES = [
-    ['workout','운동','🏋️'],
-    ['meditate','명상','🧘'],
-    ['walk','산책','🚶'],
-    ['daily','일상','☀️'],
-    ['study','공부','📚'],
-    ['rest','휴식','😴']
+    ['reading','독서'],
+    ['workout','운동'],
+    ['daily','일상'],
+    ['rest','휴식'],
+    ['work','업무']
   ];
   var ACTIVITY_KEYS = ACTIVITIES.map(function(a){ return a[0]; });
+  var characterActivity = Object.create(null);
   var PRIO_COLORS = {
     neon:       {high:'#FF2D95',medium:'#FFD23F',low:'#16F5C7'},
     neonPastel: {high:'#FF9EC4',medium:'#FFE59E',low:'#9EF5D5'},
@@ -649,10 +642,18 @@
   function characterKey(value, fallbackIndex){
     return CHARACTER_OPTIONS[value] ? value : CHARACTER_KEYS[Math.abs(Number(fallbackIndex) || 0) % CHARACTER_KEYS.length];
   }
-  function activityMeta(act){
-    for (var i = 0; i < ACTIVITIES.length; i++){ if (ACTIVITIES[i][0] === act) return ACTIVITIES[i]; }
-    return ACTIVITIES[3];
+  function characterStateSrc(style, activity){
+    return 'assets/characters/states/character-' + style + '-' + activity + '.png';
   }
+  function preloadCharacterStates(){
+    CHARACTER_KEYS.forEach(function(style){
+      ACTIVITY_KEYS.forEach(function(activity){
+        var image = new Image();
+        image.src = characterStateSrc(style, activity);
+      });
+    });
+  }
+  preloadCharacterStates();
 
   // ---------- recurrence + completion logic ----------
   function taskActiveOn(task, dateKey){
@@ -965,12 +966,15 @@
   }
 
   function taskCharacterHtml(task){
-    var style = characterKey(task.character, task.id), option = CHARACTER_OPTIONS[style];
-    var startAct = ACTIVITY_KEYS[(Math.abs(Number(task.id) || 0)) % ACTIVITY_KEYS.length];
+    var style = characterKey(task.character, task.id), cacheKey = String(task.id);
+    var rememberedAct = characterActivity[cacheKey];
+    var startAct = ACTIVITY_KEYS.indexOf(rememberedAct) !== -1
+      ? rememberedAct
+      : ACTIVITY_KEYS[(Math.abs(Number(task.id) || 0)) % ACTIVITY_KEYS.length];
+    characterActivity[cacheKey] = startAct;
     return '<span class="task-character-zone" aria-hidden="true">' +
-      '<span class="task-character is-idle" data-char="' + task.id + '" data-char-style="' + style + '" data-activity="' + startAct + '">' +
-        '<span class="task-character-prop" data-char-prop>' + activityMeta(startAct)[2] + '</span>' +
-        '<span class="task-character-figure"><img class="task-character-img" src="' + option.src + '" alt="" draggable="false"></span>' +
+      '<span class="task-character" data-char="' + task.id + '" data-char-style="' + style + '" data-activity="' + startAct + '">' +
+        '<span class="task-character-figure"><img class="task-character-img" data-char-image src="' + characterStateSrc(style, startAct) + '" alt="" draggable="false"></span>' +
       '</span>' +
     '</span>';
   }
@@ -2466,43 +2470,40 @@
     if (state.editingTab && !e.target.closest('.tab-add-wrap') && !e.target.closest('[data-tab-name]')){ cancelEditTab(); return; }
   });
 
-  // ---------- task-card characters (stationary, swap activity drawing every few seconds) ----------
+  // ---------- task-card characters (stationary, swap drawings every five seconds) ----------
   var charTimers = [];
-  function stopCharacterCycle(){ charTimers.forEach(clearTimeout); charTimers = []; }
+  function stopCharacterCycle(){ charTimers.forEach(clearInterval); charTimers = []; }
   function randomActivity(exclude){
     var pool = ACTIVITY_KEYS.filter(function(a){ return a !== exclude; });
     return pool[Math.floor(Math.random() * pool.length)] || ACTIVITY_KEYS[0];
   }
-  function randomMotion(){
-    var m = Math.random();
-    return m < .4 ? 'jump' : (m < .8 ? 'sway' : 'idle');
-  }
-  function applyCharacter(el, activity, motion){
+  function applyCharacter(el, activity, celebrate){
     el.setAttribute('data-activity', activity);
-    var prop = el.querySelector('[data-char-prop]');
-    if (prop){
-      prop.textContent = activityMeta(activity)[2];
-      if (motionAllowed()){ prop.classList.remove('pop'); void prop.offsetWidth; prop.classList.add('pop'); }  // little pop on each swap
+    characterActivity[String(el.getAttribute('data-char'))] = activity;
+    var image = el.querySelector('[data-char-image]');
+    var nextSrc = characterStateSrc(el.getAttribute('data-char-style'), activity);
+    if (image && image.getAttribute('src') !== nextSrc){
+      image.setAttribute('src', nextSrc);
+      if (motionAllowed()){
+        image.classList.remove('state-swap');
+        void image.offsetWidth;
+        image.classList.add('state-swap');
+      }
     }
-    el.className = 'task-character is-' + motion;
+    el.className = 'task-character' + (celebrate ? ' is-celebrate' : '');
   }
   function scheduleCharacter(el){
-    var t = setTimeout(function(){
-      if (!el.isConnected) return;
-      applyCharacter(el, randomActivity(el.getAttribute('data-activity')), randomMotion());
-      scheduleCharacter(el);
-    }, 4200 + Math.random() * 1600);   // ≈ every 5s, jittered so cards don't flip in lockstep
+    var t = setInterval(function(){
+      if (!el.isConnected){ clearInterval(t); return; }
+      applyCharacter(el, randomActivity(el.getAttribute('data-activity')), false);
+    }, 5000);
     charTimers.push(t);
   }
   function startCharacterCycle(){
     stopCharacterCycle();
     var els = root.querySelectorAll('[data-char]');
-    if (!motionAllowed()){                       // reduced motion → keep a single calm, static drawing
-      Array.prototype.forEach.call(els, function(el){ el.className = 'task-character is-idle'; });
-      return;
-    }
     Array.prototype.forEach.call(els, function(el){
-      el.className = 'task-character is-' + randomMotion();
+      el.className = 'task-character';
       scheduleCharacter(el);
     });
   }
@@ -2510,7 +2511,7 @@
     var wanted = taskIds.map(String);
     var els = Array.prototype.filter.call(root.querySelectorAll('[data-char]'), function(el){ return wanted.indexOf(String(el.getAttribute('data-char'))) !== -1; });
     if (!els.length) return;
-    els.forEach(function(el){ applyCharacter(el, 'daily', 'celebrate'); });
+    els.forEach(function(el){ applyCharacter(el, 'daily', true); });
     if (!motionAllowed()) return;
     var step = 360, duration = jumps * step + 90;
     var layer = document.createElement('div'); layer.className = 'buddy-firework-layer'; document.body.appendChild(layer);

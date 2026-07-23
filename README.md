@@ -76,8 +76,8 @@
 ## 일정별 응원 캐릭터
 
 일정마다 A(플래너)·B(다이어리)·C(액티브) 중 원하는 사람형 SD 도트 캐릭터를 선택할 수 있습니다.
-각 캐릭터는 자기 일정 카드 안에서 독립적으로 **걷고·뛰고·춤추고·응원**합니다. 클릭을 방해하지 않으며,
-사용자가 "동작 줄이기(reduced motion)"를 켜 두면 카드 안 중앙에서 정지 상태로 표시됩니다.
+각 캐릭터는 카드 안의 같은 자리에 머문 채 **독서·운동·일상·휴식·업무** 그림 중 직전과 다른 상태로
+5초마다 랜덤하게 바뀝니다. 상태는 별도 이모지 없이 캐릭터의 자세와 소품으로 표현하며 클릭을 방해하지 않습니다.
 
 ## 코인 · 상점 · PWA · 알림
 
@@ -108,6 +108,7 @@ npm run build   # dist/server/index.js 생성 (index.html + 사운드 + 캐릭�
 - `recommendations.json` — 배포 사용자에게 보이는 추천 목록(관리자 편집기의 결과물)
 - `manifest.webmanifest`, `sw.js` — PWA 설치/오프라인
 - `assets/characters/*.png` — 일정별 사람형 SD 도트 캐릭터 A·B·C
+- `assets/characters/states/*.png` — 캐릭터별 독서·운동·일상·휴식·업무 상태 그림
 - `assets/icons/*.png` — PWA 앱 아이콘
 - `assets/sfx/*.wav` — 효과음 샘플
 - `vercel.json` — Vercel 정적 배포 설정
