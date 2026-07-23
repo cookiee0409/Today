@@ -435,6 +435,30 @@
     .buddy-firework-layer,.coin-stack-layer{display:none;}
     .feedback-toast{animation:none!important;opacity:1;}
   }
+
+  /* reminder permission guide */
+  .guide-modal{max-width:480px;}
+  .guide-lead{font-size:13.5px;line-height:1.6;color:var(--sub);background:var(--field);border:1.5px solid var(--field-border);border-radius:14px;padding:13px 15px;margin-bottom:18px;}
+  .guide-lead b{color:var(--text);font-weight:800;}
+  .guide-steps{display:flex;flex-direction:column;gap:13px;}
+  .guide-step{display:flex;gap:13px;align-items:center;background:var(--field);border:1.5px solid var(--field-border);border-radius:16px;padding:12px 13px;}
+  .guide-num{flex:none;width:26px;height:26px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;}
+  .guide-illus{flex:none;width:116px;height:80px;border-radius:12px;background:var(--surface);border:1px solid var(--field-border);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .guide-text{flex:1;min-width:0;font-size:13px;line-height:1.5;color:var(--text);font-weight:600;}
+  .guide-text b{font-weight:800;color:var(--accent);}
+  .guide-text small{display:block;margin-top:3px;font-size:11.5px;font-weight:500;color:var(--sub);}
+  .guide-mobile{margin-top:16px;font-size:12px;line-height:1.55;color:var(--sub);background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--field-border));border-radius:12px;padding:11px 13px;}
+  .guide-mobile b{color:var(--text);font-weight:800;}
+  .guide-actions{display:flex;gap:10px;margin-top:20px;}
+  .guide-btn{flex:1;padding:13px;border-radius:13px;border:1.5px solid var(--field-border);background:var(--field);color:var(--text);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:transform .15s,background .15s;}
+  .guide-btn:hover{transform:translateY(-1px);}
+  .guide-btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;}
+  @media (max-width:520px){
+    .guide-step{flex-wrap:wrap;}
+    .guide-num{order:1;}
+    .guide-text{order:2;flex:1 1 60%;}
+    .guide-illus{order:3;width:100%;height:92px;}
+  }
 </style>
 </head>
 <body>
@@ -611,6 +635,7 @@
     equippedAccessory: null,
     showShop: false,
     remindersOn: false,
+    showReminderGuide: false,
     showRecommendations: false,
     recommendationFilter: 'all',
     _recommendAnim: false,
@@ -1430,6 +1455,55 @@
       '</div></div>';
   }
 
+  function buildReminderGuide(){
+    if (!state.showReminderGuide) return '';
+    // Small theme-aware illustrations (address bar → allow toggle → reload + bell).
+    var illus1 = '<svg viewBox="0 0 118 82" width="112" height="78" fill="none" aria-hidden="true">' +
+        '<rect x="9" y="22" width="100" height="30" rx="15" fill="var(--field)" stroke="var(--field-border)" stroke-width="1.5"></rect>' +
+        '<circle cx="27" cy="37" r="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"></circle>' +
+        '<rect x="22.5" y="36" width="9" height="7" rx="1.6" fill="var(--accent)"></rect>' +
+        '<path d="M24.5 36v-1.6a2.5 2.5 0 015 0V36" stroke="var(--accent)" stroke-width="1.5"></path>' +
+        '<rect x="46" y="32.5" width="44" height="3.4" rx="1.7" fill="var(--sub)" opacity=".5"></rect>' +
+        '<rect x="46" y="40" width="28" height="3.4" rx="1.7" fill="var(--sub)" opacity=".28"></rect>' +
+        '<path d="M30 50l3.4 15 3-6.2 6.4-1.2z" fill="var(--text)" stroke="var(--surface)" stroke-width="1.4" stroke-linejoin="round"></path>' +
+      '</svg>';
+    var illus2 = '<svg viewBox="0 0 118 82" width="112" height="78" fill="none" aria-hidden="true">' +
+        '<rect x="10" y="15" width="98" height="52" rx="12" fill="var(--field)" stroke="var(--field-border)" stroke-width="1.5"></rect>' +
+        '<path d="M27 37a6 6 0 0112 0c0 4 1.6 4.8 1.6 4.8H25.4S27 41 27 37z" stroke="var(--accent)" stroke-width="1.7" stroke-linejoin="round"></path>' +
+        '<path d="M31 44.5a2 2 0 004 0" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round"></path>' +
+        '<rect x="47" y="33" width="26" height="3.6" rx="1.8" fill="var(--text)" opacity=".8"></rect>' +
+        '<rect x="47" y="40.5" width="18" height="3.2" rx="1.6" fill="var(--sub)" opacity=".42"></rect>' +
+        '<rect x="80" y="34" width="22" height="13" rx="6.5" fill="var(--accent)"></rect>' +
+        '<circle cx="95.5" cy="40.5" r="4.6" fill="var(--on-accent)"></circle>' +
+      '</svg>';
+    var illus3 = '<svg viewBox="0 0 118 82" width="112" height="78" fill="none" aria-hidden="true">' +
+        '<g transform="translate(17,22) scale(1.2)"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="var(--accent)"></path></g>' +
+        '<path d="M74 40a8 8 0 0116 0c0 6 2.2 7 2.2 7H71.8S74 46 74 40z" stroke="var(--text)" stroke-width="1.9" stroke-linejoin="round"></path>' +
+        '<path d="M79.5 50a2.6 2.6 0 005 0" stroke="var(--text)" stroke-width="1.9" stroke-linecap="round"></path>' +
+        '<path d="M97 35c1.5 1.6 1.5 5.8 0 7.4M101 31.5c2.8 2.9 2.8 11 0 14" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round"></path>' +
+      '</svg>';
+    var blocked = ('Notification' in window) && Notification.permission === 'denied';
+    var lead = blocked
+      ? '이 브라우저가 이 사이트의 알림을 <b>차단</b>하고 있어요. 아래 순서대로 <b>알림 허용</b>으로 바꾼 뒤 새로고침하면 시간 알림을 받을 수 있어요.'
+      : '시간 알림은 <b>브라우저 알림 권한</b>이 필요해요. 권한 요청 창이 뜨면 <b>허용</b>을 눌러 주세요. 이미 막았다면 아래 순서로 다시 켤 수 있어요.';
+    return '<div class="overlay guide-overlay" data-action="close-reminder-guide">' +
+      '<div class="modal guide-modal" data-action="stop" style="animation:slideUp .3s cubic-bezier(.22,1,.36,1);">' +
+        '<div class="modal-head"><div class="modal-title">🔔 알림 권한 설정 방법</div>' +
+          '<button class="modal-close" data-action="close-reminder-guide" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div>' +
+        '<div class="guide-lead">' + lead + '</div>' +
+        '<div class="guide-steps">' +
+          '<div class="guide-step"><div class="guide-num">1</div><div class="guide-illus">' + illus1 + '</div><div class="guide-text">주소창 왼쪽의 <b>자물쇠</b>(또는 ⚙️·튜너) 아이콘을 눌러요.<small>사이트 정보 메뉴가 열려요.</small></div></div>' +
+          '<div class="guide-step"><div class="guide-num">2</div><div class="guide-illus">' + illus2 + '</div><div class="guide-text">‘<b>알림</b>’ 항목을 찾아 <b>허용</b>으로 바꿔요.<small>토글을 켜거나 ‘허용’을 선택하세요.</small></div></div>' +
+          '<div class="guide-step"><div class="guide-num">3</div><div class="guide-illus">' + illus3 + '</div><div class="guide-text">페이지를 <b>새로고침</b>한 뒤 종 아이콘을 다시 눌러요.<small>이제 설정한 시간에 소리와 함께 알림이 울려요.</small></div></div>' +
+        '</div>' +
+        '<div class="guide-mobile"><b>📱 모바일</b> · 주소창의 ⋮ 메뉴 → ‘사이트 설정’ → ‘알림’에서 허용하세요. 아이폰 Safari는 <b>홈 화면에 추가</b>(앱 설치) 후에 알림을 켤 수 있어요.</div>' +
+        '<div class="guide-actions">' +
+          '<button class="guide-btn" data-action="close-reminder-guide">닫기</button>' +
+          '<button class="guide-btn primary" data-action="reload-page">새로고침</button>' +
+        '</div>' +
+      '</div></div>';
+  }
+
   function buildThemePicker(){
     var items = [['light','라이트'],['dark','다크'],['diary','다이어리'],['neon','네온'],['neonPastel','네온 파스텔']];
     var pop = '';
@@ -1489,6 +1563,7 @@
       buildRecEditor() +
       buildRecExport() +
       buildShop() +
+      buildReminderGuide() +
       buildThemePicker() +
     '</div>';
     root.innerHTML = html;
@@ -2000,25 +2075,50 @@
   }
 
   // ---------- time reminders (local notifications while the app/PWA is running) ----------
-  var reminderTimer = null, reminderFired = {};
+  var reminderTimer = null, reminderFired = {}, reminderDay = '';
+  var REMIND_WINDOW = 120000;   // fire if we notice within 2 min of the time → survives ~60s background throttling
   function startReminderLoop(){
     if (reminderTimer) return;
     checkReminders();
-    reminderTimer = setInterval(checkReminders, 30000);
+    reminderTimer = setInterval(checkReminders, 20000);
   }
   function stopReminderLoop(){ if (reminderTimer){ clearInterval(reminderTimer); reminderTimer = null; } }
+  function ensureReminderAudio(){
+    // Best called from a user gesture: create/resume the AudioContext so the chime can sound later, even if effects are muted.
+    try {
+      var AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+  }
+  function playReminderChime(){
+    ensureReminderAudio();
+    if (!audioCtx) return;
+    try {
+      var ctx = audioCtx, phrase = [880, 1174.66, 1567.98];   // A5 · D6 · G6 — bright, rising alert
+      [0, .5].forEach(function(base){                          // two phrases → an attention-catching double chime
+        phrase.forEach(function(hz, i){
+          tone(ctx, hz, base + i * .13, .16, .085, hz, 'sine');
+          tone(ctx, hz * 1.5, base + i * .13, .12, .028, hz * 1.5, 'triangle');
+        });
+      });
+    } catch (_) {}
+  }
   function checkReminders(){
     if (!state.remindersOn || !('Notification' in window) || Notification.permission !== 'granted') return;
     var now = new Date(), tk = keyFromDate(now), nowMs = now.getTime();
+    if (reminderDay !== tk){ reminderDay = tk; reminderFired = {}; }   // reset each day (also caps memory growth)
     state.tasks.forEach(function(task){
       if (!task.time || isDone(task.id, tk) || !taskActiveOn(task, tk)) return;
-      var fk = tk + '|' + task.id;
+      var fk = tk + '|' + task.id + '|' + task.time;   // key includes the time → editing a task's time re-arms it without a reload
       if (reminderFired[fk]) return;
       var p = task.time.split(':'), h = Number(p[0]), m = Number(p[1]);
       if (isNaN(h) || isNaN(m)) return;
       var due = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0).getTime();
-      if (nowMs >= due && nowMs < due + 90000){       // fire within 90s of the time → reload-safe, no stale spam
+      if (nowMs >= due && nowMs < due + REMIND_WINDOW){
         reminderFired[fk] = true;
+        playReminderChime();
         try {
           var n = new Notification(task.title, {body:'지금 할 시간이에요 · ' + fmtTime(task.time), tag:fk, icon:'assets/icons/icon-192.png'});
           n.onclick = function(){ try { window.focus(); } catch (_) {} this.close(); };
@@ -2026,14 +2126,19 @@
       }
     });
   }
+  // Re-check the instant the tab regains focus, so a reminder that came due while it was hidden/asleep still fires.
+  function wakeReminders(){ if (state.remindersOn && document.visibilityState !== 'hidden') checkReminders(); }
+  document.addEventListener('visibilitychange', wakeReminders);
+  window.addEventListener('focus', wakeReminders);
   function toggleReminders(){
     if (state.remindersOn){ state.remindersOn = false; save(); render(); stopReminderLoop(); showToast('시간 알림을 껐어요'); return; }
     if (!('Notification' in window)){ showToast('이 브라우저는 알림을 지원하지 않아요'); return; }
-    if (Notification.permission === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 울려요'); return; }
-    if (Notification.permission === 'denied'){ showToast('브라우저 설정에서 알림을 허용해 주세요'); return; }
+    ensureReminderAudio();   // this tap is a user gesture → unlock audio now so the alarm chime works later
+    if (Notification.permission === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 소리와 함께 울려요'); return; }
+    if (Notification.permission === 'denied'){ state.showReminderGuide = true; render(); return; }
     Notification.requestPermission().then(function(perm){
-      if (perm === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 울려요'); }
-      else showToast('알림 권한이 필요해요');
+      if (perm === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 소리와 함께 울려요'); }
+      else { state.showReminderGuide = true; render(); }
     }).catch(function(){});
   }
 
@@ -2310,6 +2415,8 @@
       case 'buy-accessory': buyAccessory(el.getAttribute('data-acc')); break;
       case 'equip-accessory': equipAccessory(el.getAttribute('data-acc')); break;
       case 'toggle-reminders': toggleReminders(); break;
+      case 'close-reminder-guide': state.showReminderGuide = false; render(); break;
+      case 'reload-page': location.reload(); break;
       case 'export-backup': exportBackup(); break;
       case 'import-backup': var _fi = root.querySelector('[data-field="import-file"]'); if (_fi) _fi.click(); break;
       case 'open-stats':
@@ -2373,6 +2480,7 @@
     if (e.key === 'Escape' && state.showRecommendations){ e.preventDefault(); toggleRecommendations(false); return; }
     if (e.key === 'Escape' && state.showStats){ e.preventDefault(); state.showStats = false; render(); return; }
     if (e.key === 'Escape' && state.showShop){ e.preventDefault(); state.showShop = false; render(); return; }
+    if (e.key === 'Escape' && state.showReminderGuide){ e.preventDefault(); state.showReminderGuide = false; render(); return; }
     var nt = e.target.closest('[data-field="newtab"]');
     if (nt){
       if (e.key === 'Enter'){ e.preventDefault(); confirmAddTab(); }
