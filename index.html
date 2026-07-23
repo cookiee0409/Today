@@ -6,6 +6,13 @@
 <title>오늘의 할일 · Today's To-Do</title>
 <link rel="preconnect" href="https://fastly.jsdelivr.net">
 <link href="https://fastly.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<meta name="theme-color" content="#F3F5F9">
+<meta name="description" content="하루 할 일을 배너로 보고 완료 이펙트로 성취감을 얻는 투두 앱">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 할일">
 <style>
   /* ---- keyframes (copied verbatim from the design reference) ---- */
   @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.32)} 70%{transform:scale(.88)} 100%{transform:scale(1)} }
@@ -354,6 +361,34 @@
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
   button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px;}
 
+  /* coin wallet + character shop + reminders */
+  @keyframes coinPop { 0%{transform:scale(1)} 45%{transform:scale(1.45)} 100%{transform:scale(1)} }
+  .coin-fab{position:relative;height:48px;padding:0 13px 0 11px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:6px;
+    background:var(--surface);border:1px solid var(--border);color:var(--text);box-shadow:0 8px 22px rgba(20,25,45,.16);
+    font-family:inherit;font-weight:900;font-size:14px;transition:transform .15s,border-color .15s;}
+  .coin-fab:hover{transform:translateY(-2px);border-color:var(--accent);}
+  .coin-ic{font-size:16px;line-height:1;}
+  .coin-bal{display:inline-block;min-width:10px;text-align:center;}
+  .remind-fab{position:relative;width:48px;height:48px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    background:var(--surface);border:1px solid var(--border);color:var(--sub);box-shadow:0 8px 22px rgba(20,25,45,.16);transition:transform .15s,color .15s,background .15s;}
+  .remind-fab:hover{transform:translateY(-2px);color:var(--accent);}
+  .remind-fab.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));}
+  .shop-overlay{z-index:55;}
+  .shop-balance{font-size:13.5px;font-weight:900;color:var(--accent);margin-left:8px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--field));vertical-align:middle;white-space:nowrap;}
+  .shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .shop-card{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px 12px;border-radius:16px;border:1.5px solid var(--field-border);background:var(--field);}
+  .shop-card.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--field));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent);}
+  .shop-emoji{font-size:30px;line-height:1;}
+  .shop-name{font-size:12.5px;font-weight:800;color:var(--text);}
+  .shop-btn{width:100%;padding:8px 6px;border-radius:10px;border:1.5px solid transparent;background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:12.5px;font-weight:850;cursor:pointer;transition:filter .15s;}
+  .shop-btn.buy:hover{filter:brightness(1.05);}
+  .shop-btn.buy[disabled]{background:var(--field);color:var(--sub);border-color:var(--field-border);cursor:not-allowed;opacity:.7;}
+  .shop-btn.owned{background:transparent;border-color:var(--accent);color:var(--accent);}
+  .shop-btn.equipped{background:var(--field);border-color:var(--field-border);color:var(--sub);}
+  .task-character-acc{position:absolute;left:50%;top:-3px;transform:translateX(-50%);font-size:15px;line-height:1;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(20,25,45,.25));}
+  .backup-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .backup-row .rec-admin-btn{flex:1;min-width:130px;}
+
   @media (max-width:560px){
     .wrap{padding:20px 20px 72px;}
     .date-text{font-size:23px;}
@@ -427,6 +462,18 @@
     c:{label:'액티브',src:'assets/characters/character-c.png'}
   };
   var CHARACTER_KEYS = ['a','b','c'];
+  var ACCESSORIES = [
+    {id:'ribbon',  emoji:'🎀', name:'리본',   price:20},
+    {id:'cap',     emoji:'🧢', name:'캡모자', price:35},
+    {id:'star',    emoji:'⭐', name:'별',     price:45},
+    {id:'hat',     emoji:'🎩', name:'중절모', price:55},
+    {id:'clover',  emoji:'🍀', name:'클로버', price:60},
+    {id:'snow',    emoji:'❄️', name:'눈송이', price:60},
+    {id:'grad',    emoji:'🎓', name:'학사모', price:70},
+    {id:'fire',    emoji:'🔥', name:'불꽃',   price:80},
+    {id:'crown',   emoji:'👑', name:'왕관',   price:120},
+    {id:'rainbow', emoji:'🌈', name:'무지개', price:150}
+  ];
   var PRIO_COLORS = {
     neon:       {high:'#FF2D95',medium:'#FFD23F',low:'#16F5C7'},
     neonPastel: {high:'#FF9EC4',medium:'#FFE59E',low:'#9EF5D5'},
@@ -557,6 +604,13 @@
     viewM: new Date().getMonth(),
     theme: 'light',
     soundOn: true,
+    airdropSeeded: false,
+    coins: 0,
+    coinLog: {},              // 'dateKey|taskId' -> true, so each task-date rewards once (no farming)
+    ownedAccessories: [],
+    equippedAccessory: null,
+    showShop: false,
+    remindersOn: false,
     showRecommendations: false,
     recommendationFilter: 'all',
     _recommendAnim: false,
@@ -726,7 +780,8 @@
   function save(){
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
-        tasks: state.tasks, completions: state.completions, tabs: state.tabs, theme: state.theme, sortMode: state.sortMode, soundOn: state.soundOn
+        tasks: state.tasks, completions: state.completions, tabs: state.tabs, theme: state.theme, sortMode: state.sortMode, soundOn: state.soundOn, airdropSeeded: state.airdropSeeded,
+        coins: state.coins, coinLog: state.coinLog, ownedAccessories: state.ownedAccessories, equippedAccessory: state.equippedAccessory, remindersOn: state.remindersOn
       }));
     } catch (e) {}
   }
@@ -743,6 +798,16 @@
           if (d.sortMode) state.sortMode = d.sortMode;
           if (d.theme && THEMES[d.theme]) state.theme = d.theme;
           if (typeof d.soundOn === 'boolean') state.soundOn = d.soundOn;
+          if (typeof d.coins === 'number') state.coins = d.coins;
+          if (d.coinLog) state.coinLog = d.coinLog;
+          if (Array.isArray(d.ownedAccessories)) state.ownedAccessories = d.ownedAccessories;
+          if (d.equippedAccessory) state.equippedAccessory = d.equippedAccessory;
+          if (typeof d.remindersOn === 'boolean') state.remindersOn = d.remindersOn;
+          state.airdropSeeded = !!d.airdropSeeded;
+          if (!state.airdropSeeded){                    // one-time: give existing users the 에어드랍 tab (still deletable)
+            if (!state.tabs.some(function(t){ return /에어\s*드랍|air\s*drop/i.test(t.name || ''); })) state.tabs.push({id:'t-airdrop', name:'에어드랍'});
+            state.airdropSeeded = true; save();
+          }
           return true;
         }
       }
@@ -751,7 +816,8 @@
   }
   function seed(){
     var k = todayKey();
-    state.tabs = [{id:'t-work', name:'업무'}, {id:'t-life', name:'개인'}];
+    state.tabs = [{id:'t-work', name:'업무'}, {id:'t-life', name:'개인'}, {id:'t-airdrop', name:'에어드랍'}];
+    state.airdropSeeded = true;
     state.tasks = [
       {id:1, title:'모닝 스트레칭 15분',         priority:'low',    character:'a', tabId:'t-life', time:'07:30', repeat:{mode:'daily'},                          startKey:k},
       {id:2, title:'프로젝트 기획안 초안 작성',   priority:'high',   character:'b', tabId:'t-work', repeat:{mode:'weekdays', days:['월','수','금']}, startKey:k},
@@ -760,7 +826,8 @@
       {id:5, title:'디자인 시스템 컴포넌트 검토', priority:'high',   character:'b', tabId:'t-work', repeat:{mode:'weekdays', days:['화','목']},      startKey:k},
       {id:6, title:'주간 회고 노트 작성',         priority:'medium', character:'c', tabId:'t-work', memo:'이번 주 배운 점 3가지와 다음 주 목표 정리', repeat:{mode:'interval', n:7},                  startKey:k},
       {id:7, title:'영양제 챙겨 먹기',            priority:'low',    character:'a', tabId:'t-life', time:'21:00', repeat:{mode:'daily'},                          startKey:k},
-      {id:8, title:'택배 수령',                   priority:'medium', character:'b', tabId:'t-life', time:'18:00', memo:'경비실에 맡겨달라고 요청함',                 repeat:{mode:'none'},                           startKey:k}
+      {id:8, title:'택배 수령',                   priority:'medium', character:'b', tabId:'t-life', time:'18:00', memo:'경비실에 맡겨달라고 요청함',                 repeat:{mode:'none'},                           startKey:k},
+      {id:9, title:'데일리 체크인 보상 받기',     priority:'medium', character:'c', tabId:'t-airdrop', time:'09:00', memo:'완료하면 코인 보상이 쏟아져요',            repeat:{mode:'daily'},                          startKey:k}
     ];
     state.completions = {}; state.completions[k] = {1:true, 3:true, 7:true};
   }
@@ -783,6 +850,7 @@
     s.setProperty('--shadow', t.shadow);
     s.setProperty('--on-accent', neon() ? '#0B0A14' : '#fff');
     document.body.style.background = t.bg;
+    var themeMeta = document.querySelector('meta[name="theme-color"]'); if (themeMeta) themeMeta.setAttribute('content', t.bg);
   }
 
   function buildHeader(list){
@@ -875,12 +943,15 @@
     return '<span class="prio-mark" aria-hidden="true" style="background:' + prioColor(priority) + ';color:' + prioColor(priority) + '"></span>';
   }
 
+  function accessoryEmoji(id){ var a = ACCESSORIES.find(function(x){ return x.id === id; }); return a ? a.emoji : ''; }
   function taskCharacterHtml(task){
     var key = characterKey(task.character, task.id), option = CHARACTER_OPTIONS[key];
+    var accEmoji = state.equippedAccessory ? accessoryEmoji(state.equippedAccessory) : '';
+    var accHtml = accEmoji ? '<span class="task-character-acc">' + accEmoji + '</span>' : '';
     return '<span class="task-character-zone" aria-hidden="true">' +
       '<span class="task-character is-idle" data-card-roamer="' + task.id + '">' +
         '<span class="task-character-shadow"></span>' +
-        '<span class="task-character-figure"><img class="task-character-img" src="' + option.src + '" alt="" draggable="false"></span>' +
+        '<span class="task-character-figure">' + accHtml + '<img class="task-character-img" src="' + option.src + '" alt="" draggable="false"></span>' +
         '<span class="task-character-emote">✦</span>' +
       '</span>' +
     '</span>';
@@ -1133,6 +1204,11 @@
         '<div class="stats-section"><div class="stats-section-head"><div class="stats-section-title">최근 7일 달성률</div><div class="stats-section-note">전체 ' + Math.round(s.weekRate * 100) + '%</div></div><div class="week-chart">' + week + '</div></div>' +
         '<div class="stats-section"><div class="stats-section-head"><div class="stats-section-title">28일 완료 히트맵</div><div class="stats-section-note">진할수록 많이 완료했어요</div></div><div class="heatmap">' + heat + '</div></div>' +
         '<div class="stats-section"><div class="stats-section-head"><div class="stats-section-title">항목별 스트릭</div><div class="stats-section-note">연속 기록 우선</div></div><div class="streak-list">' + streaks + '</div></div>' +
+        '<div class="stats-section"><div class="stats-section-head"><div class="stats-section-title">데이터 백업 · 복원</div><div class="stats-section-note">이 기기에만 저장돼요</div></div>' +
+          '<div class="stats-section-note" style="margin-bottom:12px;line-height:1.55">일정·완료기록·코인 등 내 데이터를 파일로 내보내 백업하거나, 다른 기기에서 가져올 수 있어요.</div>' +
+          '<div class="backup-row"><button class="rec-admin-btn" data-action="export-backup">📤 내보내기(백업)</button><button class="rec-admin-btn" data-action="import-backup">📥 가져오기(복원)</button></div>' +
+          '<input type="file" accept="application/json,.json" data-field="import-file" style="display:none">' +
+        '</div>' +
       '</section>' +
     '</div>';
   }
@@ -1330,6 +1406,30 @@
       '</div></div>';
   }
 
+  function buildShop(){
+    if (!state.showShop) return '';
+    var owned = state.ownedAccessories || [];
+    var cards = ACCESSORIES.map(function(a){
+      var isOwned = owned.indexOf(a.id) !== -1;
+      var isEquip = state.equippedAccessory === a.id;
+      var btn;
+      if (isEquip) btn = '<button class="shop-btn equipped" data-action="equip-accessory" data-acc="' + a.id + '">착용 해제</button>';
+      else if (isOwned) btn = '<button class="shop-btn owned" data-action="equip-accessory" data-acc="' + a.id + '">착용</button>';
+      else {
+        var afford = state.coins >= a.price;
+        btn = '<button class="shop-btn buy" data-action="buy-accessory" data-acc="' + a.id + '"' + (afford ? '' : ' disabled aria-disabled="true"') + '>🪙 ' + a.price + '</button>';
+      }
+      return '<div class="shop-card' + (isEquip ? ' sel' : '') + '"><div class="shop-emoji">' + a.emoji + '</div><div class="shop-name">' + esc(a.name) + '</div>' + btn + '</div>';
+    }).join('');
+    return '<div class="overlay shop-overlay" data-action="close-shop">' +
+      '<div class="modal shop-modal" data-action="stop" style="animation:slideUp .3s cubic-bezier(.22,1,.36,1);">' +
+        '<div class="modal-head"><div class="modal-title">코인 상점 <span class="shop-balance">🪙 ' + state.coins + '</span></div>' +
+          '<button class="modal-close" data-action="close-shop" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div>' +
+        '<div class="rec-admin-note" style="margin-bottom:16px">할 일을 완료하면 코인이 쌓여요(에어드랍 탭은 더 많이!). 캐릭터가 쓸 장식을 사서 <b>모든 카드의 캐릭터</b>에 씌워보세요.</div>' +
+        '<div class="shop-grid">' + cards + '</div>' +
+      '</div></div>';
+  }
+
   function buildThemePicker(){
     var items = [['light','라이트'],['dark','다크'],['diary','다이어리'],['neon','네온'],['neonPastel','네온 파스텔']];
     var pop = '';
@@ -1347,6 +1447,9 @@
       : '<path d="M5 10v4h3l4 3V7l-4 3H5z" fill="currentColor"></path><path d="M15.5 10l4 4M19.5 10l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>';
     return pop +
     '<div class="utility-dock">' +
+      '<button class="coin-fab" data-action="open-shop" aria-label="코인 상점 열기" title="코인 상점">' +
+        '<span class="coin-ic" aria-hidden="true">🪙</span><span class="coin-bal" data-coin-balance>' + state.coins + '</span>' +
+      '</button>' +
       '<button class="stats-fab" data-action="open-stats" aria-label="달성 기록 보기" title="달성 기록">' +
         '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>' +
       '</button>' +
@@ -1355,6 +1458,9 @@
       '</button>' +
       '<button class="sound-fab' + (state.soundOn ? ' on' : '') + '" data-action="toggle-sound" aria-label="효과음 ' + (state.soundOn ? '끄기' : '켜기') + '" aria-pressed="' + state.soundOn + '" title="효과음 ' + (state.soundOn ? '켜짐' : '꺼짐') + '">' +
         '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">' + soundIcon + '</svg>' +
+      '</button>' +
+      '<button class="remind-fab' + (state.remindersOn ? ' on' : '') + '" data-action="toggle-reminders" aria-label="시간 알림 ' + (state.remindersOn ? '끄기' : '켜기') + '" aria-pressed="' + state.remindersOn + '" title="시간 알림 ' + (state.remindersOn ? '켜짐' : '꺼짐') + '">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M10 20a2 2 0 004 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>' + (state.remindersOn ? '' : '<path d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>') + '</svg>' +
       '</button>' +
     '</div>' +
     '<div class="sr-only" aria-live="polite" aria-atomic="true" data-live-region></div>';
@@ -1382,6 +1488,7 @@
       buildRecommendations() +
       buildRecEditor() +
       buildRecExport() +
+      buildShop() +
       buildThemePicker() +
     '</div>';
     root.innerHTML = html;
@@ -1862,6 +1969,107 @@
     announce(rec.title + ' 루틴을 매일 반복으로 추가했어요.');
   }
 
+  // ---------- coin wallet + character shop ----------
+  function awardCoins(id, key, airdrop, allComplete){
+    var logKey = key + '|' + id;
+    if (state.coinLog[logKey]) return 0;              // reward each task-date only once (no farming via undo)
+    state.coinLog[logKey] = true;
+    var earned = airdrop ? 12 : 3;
+    if (allComplete) earned += 20;
+    state.coins += earned;
+    var el = root.querySelector('[data-coin-balance]');
+    if (el){
+      el.textContent = state.coins;
+      if (motionAllowed()){ el.style.animation = 'none'; try { el.getBoundingClientRect(); } catch (_) {} el.style.animation = 'coinPop .5s ease'; }
+    }
+    return earned;
+  }
+  function buyAccessory(accId){
+    var a = ACCESSORIES.find(function(x){ return x.id === accId; }); if (!a) return;
+    if ((state.ownedAccessories || []).indexOf(accId) !== -1) return;
+    if (state.coins < a.price){ playSound('disable'); showToast('코인이 부족해요'); return; }
+    state.coins -= a.price;
+    state.ownedAccessories = (state.ownedAccessories || []).concat([accId]);
+    state.equippedAccessory = accId;                  // auto-equip on purchase
+    save(); render(); playSound('save'); showToast(a.name + ' 구매 완료 · 착용했어요');
+  }
+  function equipAccessory(accId){
+    if ((state.ownedAccessories || []).indexOf(accId) === -1) return;
+    state.equippedAccessory = (state.equippedAccessory === accId) ? null : accId;
+    save(); render(); playSound('enable');
+  }
+
+  // ---------- time reminders (local notifications while the app/PWA is running) ----------
+  var reminderTimer = null, reminderFired = {};
+  function startReminderLoop(){
+    if (reminderTimer) return;
+    checkReminders();
+    reminderTimer = setInterval(checkReminders, 30000);
+  }
+  function stopReminderLoop(){ if (reminderTimer){ clearInterval(reminderTimer); reminderTimer = null; } }
+  function checkReminders(){
+    if (!state.remindersOn || !('Notification' in window) || Notification.permission !== 'granted') return;
+    var now = new Date(), tk = keyFromDate(now), nowMs = now.getTime();
+    state.tasks.forEach(function(task){
+      if (!task.time || isDone(task.id, tk) || !taskActiveOn(task, tk)) return;
+      var fk = tk + '|' + task.id;
+      if (reminderFired[fk]) return;
+      var p = task.time.split(':'), h = Number(p[0]), m = Number(p[1]);
+      if (isNaN(h) || isNaN(m)) return;
+      var due = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0).getTime();
+      if (nowMs >= due && nowMs < due + 90000){       // fire within 90s of the time → reload-safe, no stale spam
+        reminderFired[fk] = true;
+        try {
+          var n = new Notification(task.title, {body:'지금 할 시간이에요 · ' + fmtTime(task.time), tag:fk, icon:'assets/icons/icon-192.png'});
+          n.onclick = function(){ try { window.focus(); } catch (_) {} this.close(); };
+        } catch (_) {}
+      }
+    });
+  }
+  function toggleReminders(){
+    if (state.remindersOn){ state.remindersOn = false; save(); render(); stopReminderLoop(); showToast('시간 알림을 껐어요'); return; }
+    if (!('Notification' in window)){ showToast('이 브라우저는 알림을 지원하지 않아요'); return; }
+    if (Notification.permission === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 울려요'); return; }
+    if (Notification.permission === 'denied'){ showToast('브라우저 설정에서 알림을 허용해 주세요'); return; }
+    Notification.requestPermission().then(function(perm){
+      if (perm === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 울려요'); }
+      else showToast('알림 권한이 필요해요');
+    }).catch(function(){});
+  }
+
+  // ---------- data backup / restore ----------
+  function exportBackup(){
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (_) {}
+    if (!raw) raw = {tasks:state.tasks, completions:state.completions, tabs:state.tabs, theme:state.theme, sortMode:state.sortMode, soundOn:state.soundOn, airdropSeeded:state.airdropSeeded, coins:state.coins, coinLog:state.coinLog, ownedAccessories:state.ownedAccessories, equippedAccessory:state.equippedAccessory, remindersOn:state.remindersOn};
+    var payload = {app:'oneul-todo', v:2, exportedAt:new Date().toISOString(), data:raw};
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      var url = URL.createObjectURL(blob);
+      var d = new Date(), pad = function(n){ return String(n).length < 2 ? '0' + n : '' + n; };
+      var a = document.createElement('a'); a.href = url;
+      a.download = 'oneul-todo-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      showToast('백업 파일을 저장했어요');
+    } catch (_) { showToast('내보내기에 실패했어요'); }
+  }
+  function handleImportFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var parsed;
+      try { parsed = JSON.parse(reader.result); } catch (e) { showToast('올바른 백업 파일이 아니에요'); return; }
+      var data = (parsed && parsed.data) ? parsed.data : parsed;   // accept wrapped or raw
+      if (!data || !Array.isArray(data.tasks)){ showToast('할 일 데이터를 찾을 수 없어요'); return; }
+      if (!window.confirm('현재 이 기기의 데이터를 백업본으로 덮어씁니다.\n할 일 ' + data.tasks.length + '개를 복원할까요? (되돌릴 수 없어요)')) return;
+      try { localStorage.setItem(LS_KEY, JSON.stringify(data)); showToast('복원 완료 · 새로고침합니다'); setTimeout(function(){ location.reload(); }, 600); }
+      catch (e) { showToast('복원에 실패했어요'); }
+    };
+    reader.onerror = function(){ showToast('파일을 읽지 못했어요'); };
+    reader.readAsText(file);
+  }
+
   function toggle(id){
     var key = state.selectedKey;
     var beforeList = activeTasks(key);
@@ -1880,6 +2088,7 @@
       var task = state.tasks.find(function(t){ return t.id === id; });
       var acc = prioColor(task.priority);
       var airdropReward = isAirdropTask(task);
+      awardCoins(id, key, airdropReward, allComplete); save();
       var wrap = root.querySelector('[data-check-wrap="' + id + '"]');
       previewCompletedCard(id, acc, afterDone, afterList.length, newPct, allComplete);
       if (wrap) spawnEnergyBurst(wrap, acc);
@@ -2096,6 +2305,13 @@
       case 'toggle-theme':
         state.showThemePicker = !state.showThemePicker; render(); break;
       case 'toggle-sound': toggleSound(); break;
+      case 'open-shop': state.showShop = true; state.showThemePicker = false; state.showCal = false; render(); break;
+      case 'close-shop': state.showShop = false; render(); break;
+      case 'buy-accessory': buyAccessory(el.getAttribute('data-acc')); break;
+      case 'equip-accessory': equipAccessory(el.getAttribute('data-acc')); break;
+      case 'toggle-reminders': toggleReminders(); break;
+      case 'export-backup': exportBackup(); break;
+      case 'import-backup': var _fi = root.querySelector('[data-field="import-file"]'); if (_fi) _fi.click(); break;
       case 'open-stats':
         state.showStats = true; state.showThemePicker = false; state.showCal = false; state.showSortMenu = false; render(); break;
       case 'close-stats': state.showStats = false; render(); break;
@@ -2141,6 +2357,8 @@
   }
   // Finite select lists replace the browser's repeating wheel-style time picker.
   root.addEventListener('change', function(e){
+    var imp = e.target.closest('[data-field="import-file"]');
+    if (imp){ handleImportFile(imp.files && imp.files[0]); imp.value = ''; return; }
     var picker = e.target.closest('[data-time-picker]');
     if (!picker) return;
     if (picker.getAttribute('data-time-picker') === 'time-' && state.draft){ state.draft.time = timeValueFromPicker(picker); render(); return; }
@@ -2154,6 +2372,7 @@
     if (e.key === 'Escape' && state.showRecExport){ e.preventDefault(); state.showRecExport = false; render(); return; }
     if (e.key === 'Escape' && state.showRecommendations){ e.preventDefault(); toggleRecommendations(false); return; }
     if (e.key === 'Escape' && state.showStats){ e.preventDefault(); state.showStats = false; render(); return; }
+    if (e.key === 'Escape' && state.showShop){ e.preventDefault(); state.showShop = false; render(); return; }
     var nt = e.target.closest('[data-field="newtab"]');
     if (nt){
       if (e.key === 'Enter'){ e.preventDefault(); confirmAddTab(); }
@@ -2371,8 +2590,11 @@
   // ---------- init ----------
   state.isAdmin = adminKeyValid();
   if (!load()) seed();
+  if (state.remindersOn && !(('Notification' in window) && Notification.permission === 'granted')) state.remindersOn = false;
   loadDeployedRecs();
   render();
+  if (state.remindersOn) startReminderLoop();
+  if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 })();
 </script>
 </body>

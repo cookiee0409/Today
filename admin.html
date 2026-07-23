@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>추천 관리자 · 오늘의 할일</title>
+<link rel="preconnect" href="https://fastly.jsdelivr.net">
+<link href="https://fastly.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+  :root{--accent:#6C8BFF;--bg:#F3F5F9;--surface:#fff;--text:#1E2536;--sub:#8792A6;--border:#E7ECF3;--field:#F6F8FB;--ok:#1FA98F;--warn:#EF5A63;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Pretendard',system-ui,-apple-system,sans-serif;}
+  a{color:var(--accent)}
+  .wrap{max-width:760px;margin:0 auto;padding:30px 22px 80px;}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);}
+  h1{font-size:26px;font-weight:900;letter-spacing:-.03em;margin:6px 0 4px;}
+  .muted{color:var(--sub);font-size:13px;line-height:1.55;font-weight:500;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 8px 26px rgba(35,45,70,.06);}
+  .card h2{font-size:15px;font-weight:850;margin:0 0 12px;}
+  label{display:block;font-size:12px;font-weight:800;color:var(--sub);margin:10px 0 6px;}
+  input,select,textarea{width:100%;padding:11px 13px;border-radius:11px;border:1.5px solid var(--border);background:var(--field);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;outline:none;}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+  textarea{min-height:52px;resize:vertical;font-weight:500;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;}
+  .row>*{flex:1;min-width:120px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 15px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:border-color .15s,transform .1s;}
+  .btn:hover{border-color:var(--accent);color:var(--accent);}
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.primary:hover{filter:brightness(1.05);color:#fff;}
+  .btn.ghost{background:transparent;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 6px;}
+  .status{margin-top:12px;font-size:13px;font-weight:700;padding:11px 14px;border-radius:11px;background:var(--field);color:var(--sub);white-space:pre-wrap;word-break:break-word;min-height:20px;}
+  .status.ok{background:color-mix(in srgb,var(--ok) 12%,var(--field));color:var(--ok);}
+  .status.err{background:color-mix(in srgb,var(--warn) 12%,var(--field));color:var(--warn);}
+  .rec{border:1.5px solid var(--border);border-radius:15px;padding:14px;margin-bottom:12px;background:var(--surface);}
+  .rec-top{display:flex;gap:10px;align-items:flex-start;}
+  .rec-emoji{width:66px;flex:none;text-align:center;font-size:22px;}
+  .rec-ctrls{display:flex;gap:5px;flex:none;}
+  .icon-btn{width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:var(--field);color:var(--sub);font-size:13px;font-weight:800;cursor:pointer;}
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .icon-btn.del:hover{border-color:var(--warn);color:var(--warn);}
+  .note{font-size:12px;line-height:1.55;color:var(--sub);background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 20%,var(--border));border-radius:11px;padding:11px 13px;margin-top:10px;}
+  .note code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--field);padding:1px 5px;border-radius:5px;}
+  .lock{max-width:420px;margin:12vh auto 0;text-align:center;}
+  .hidden{display:none!important;}
+  .pill{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--field);color:var(--sub);margin-left:8px;}
+  .exportbox{width:100%;height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;}
+  @media (max-width:560px){ .rec-emoji{width:54px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="lock" class="lock">
+    <div class="eyebrow">Admin</div>
+    <h1>추천 관리자</h1>
+    <p class="muted">비밀 키를 입력하면 추천 편집 화면이 열립니다.</p>
+    <div class="card">
+      <label for="keyInput">비밀 키</label>
+      <input id="keyInput" type="password" placeholder="비밀 키" autocomplete="off">
+      <div class="toolbar"><button class="btn primary" id="unlockBtn" style="flex:1">열기</button></div>
+      <div class="status" id="lockMsg"></div>
+    </div>
+    <p class="muted" style="margin-top:14px"><a href="index.html">← 앱으로 돌아가기</a></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="eyebrow">Recommendation admin</div>
+    <h1>추천 일정 관리 <span class="pill" id="countPill">0개</span></h1>
+    <p class="muted">추천 탭에 보이는 목록을 편집하고 <b>GitHub에 반영</b>하면, 재배포되어 모든 사용자에게 적용됩니다. (사용자가 이미 추가한 일정은 바뀌지 않아요.)</p>
+
+    <div class="card">
+      <h2>GitHub 연결</h2>
+      <div class="row">
+        <div><label>Owner</label><input id="ghOwner"></div>
+        <div><label>Repo</label><input id="ghRepo"></div>
+      </div>
+      <div class="row">
+        <div><label>Branch</label><input id="ghBranch"></div>
+        <div><label>Path</label><input id="ghPath"></div>
+      </div>
+      <label>액세스 토큰 (Personal Access Token)</label>
+      <input id="ghToken" type="password" placeholder="github_pat_... (이 브라우저에만 저장)" autocomplete="off">
+      <div class="toolbar">
+        <button class="btn" id="verifyBtn">연결 확인</button>
+        <button class="btn ghost" id="clearTokenBtn">토큰 지우기</button>
+      </div>
+      <div class="note">
+        <b>토큰 만들기:</b> GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> →
+        Repository access는 <code>cookiee0409/Today</code>만, Permissions는 <b>Contents: Read and write</b>만 부여하세요.
+        토큰은 <b>이 브라우저(localStorage)에만</b> 저장되고 저장소·서버로 전송되지 않습니다. 절대 타인과 공유하지 마세요.
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="loadBtn">배포본 불러오기</button>
+      <button class="btn" id="addBtn">+ 새 추천</button>
+      <button class="btn" id="copyBtn">JSON 복사</button>
+      <button class="btn" id="downloadBtn">다운로드</button>
+      <button class="btn primary" id="commitBtn" style="margin-left:auto">GitHub에 반영(커밋)</button>
+    </div>
+    <div class="status" id="status">키가 확인되었습니다. “배포본 불러오기”로 시작하세요.</div>
+
+    <div id="list" style="margin-top:16px"></div>
+
+    <div class="card">
+      <h2>내보낼 JSON 미리보기</h2>
+      <textarea class="exportbox" id="jsonPreview" readonly onclick="this.select()"></textarea>
+    </div>
+    <p class="muted" style="margin-top:14px"><a href="index.html">← 앱으로 돌아가기</a></p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---- secret-key gate (same key as the app; only the hash lives here) ----
+  var ADMIN_HASH = 5975751887984290;
+  function cyrb53(str, seed){
+    seed = seed || 0;
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+
+  var REC_CATEGORIES = [['health','건강'],['growth','성장'],['life','생활']];
+  var PRIOS = [['high','높음'],['medium','보통'],['low','낮음']];
+  var GH = {owner:'cookiee0409', repo:'Today', branch:'main', path:'recommendations.json'};
+  var LS_TOKEN = 'oneul.ghToken', LS_GH = 'oneul.ghCfg';
+  var recs = [], sha = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function utf8ToBase64(str){ var b = new TextEncoder().encode(str), s = ''; for (var i=0;i<b.length;i++) s += String.fromCharCode(b[i]); return btoa(s); }
+  function base64ToUtf8(b64){ var bin = atob(String(b64).replace(/\s/g,'')), by = new Uint8Array(bin.length); for (var i=0;i<bin.length;i++) by[i]=bin.charCodeAt(i); return new TextDecoder().decode(by); }
+
+  function normalizeRec(r, i){
+    r = r || {};
+    return {
+      id: r.id ? String(r.id) : ('rec-' + Date.now() + '-' + i),
+      category: (['health','growth','life'].indexOf(r.category) !== -1) ? r.category : 'life',
+      emoji: r.emoji ? String(r.emoji) : '✨',
+      title: String(r.title || '').trim(),
+      why: String(r.why || '').trim(),
+      time: r.time ? String(r.time) : '',
+      priority: (['high','medium','low'].indexOf(r.priority) !== -1) ? r.priority : 'medium',
+      memo: String(r.memo || '').trim()
+    };
+  }
+  function normalizeList(list){ return (Array.isArray(list) ? list : []).map(normalizeRec); }
+
+  function token(){ return ($('ghToken').value || '').trim(); }
+  function apiUrl(){ return 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/contents/' + GH.path; }
+  function ghHeaders(extra){
+    var h = {'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    if (token()) h['Authorization'] = 'token ' + token();
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+  function status(msg, kind){ var el = $('status'); el.textContent = msg; el.className = 'status' + (kind ? ' ' + kind : ''); }
+
+  function saveCfg(){
+    try { localStorage.setItem(LS_GH, JSON.stringify(GH)); } catch (_) {}
+    try { if (token()) localStorage.setItem(LS_TOKEN, token()); } catch (_) {}
+  }
+  function loadCfg(){
+    try { var c = JSON.parse(localStorage.getItem(LS_GH) || 'null'); if (c) GH = Object.assign(GH, c); } catch (_) {}
+    $('ghOwner').value = GH.owner; $('ghRepo').value = GH.repo; $('ghBranch').value = GH.branch; $('ghPath').value = GH.path;
+    try { var t = localStorage.getItem(LS_TOKEN); if (t) $('ghToken').value = t; } catch (_) {}
+  }
+  function syncGhFromInputs(){
+    GH.owner = $('ghOwner').value.trim() || 'cookiee0409';
+    GH.repo = $('ghRepo').value.trim() || 'Today';
+    GH.branch = $('ghBranch').value.trim() || 'main';
+    GH.path = $('ghPath').value.trim() || 'recommendations.json';
+    saveCfg();
+  }
+
+  function jsonText(){ return JSON.stringify(normalizeList(recs), null, 2) + '\n'; }
+  function refreshPreview(){ $('jsonPreview').value = jsonText(); $('countPill').textContent = recs.length + '개'; }
+
+  function renderList(){
+    var html = recs.map(function(r, i){
+      var cats = REC_CATEGORIES.map(function(c){ return '<option value="' + c[0] + '"' + (r.category === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
+      var prios = PRIOS.map(function(p){ return '<option value="' + p[0] + '"' + (r.priority === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
+      return '<div class="rec" data-i="' + i + '">' +
+        '<div class="rec-top">' +
+          '<input class="rec-emoji" data-f="emoji" maxlength="4" value="' + esc(r.emoji) + '" aria-label="이모지">' +
+          '<input data-f="title" placeholder="제목" value="' + esc(r.title) + '">' +
+          '<div class="rec-ctrls"><button class="icon-btn" data-act="up" title="위로">▲</button><button class="icon-btn" data-act="down" title="아래로">▼</button><button class="icon-btn del" data-act="del" title="삭제">✕</button></div>' +
+        '</div>' +
+        '<label>설명</label><textarea data-f="why" placeholder="추천 이유">' + esc(r.why) + '</textarea>' +
+        '<div class="row">' +
+          '<div><label>분류</label><select data-f="category">' + cats + '</select></div>' +
+          '<div><label>시간</label><input data-f="time" type="time" value="' + esc(r.time) + '"></div>' +
+          '<div><label>중요도</label><select data-f="priority">' + prios + '</select></div>' +
+        '</div>' +
+        '<label>기본 메모</label><input data-f="memo" placeholder="추가 시 함께 들어갈 메모" value="' + esc(r.memo) + '">' +
+      '</div>';
+    }).join('');
+    $('list').innerHTML = html || '<div class="muted" style="padding:20px 4px">추천이 없어요. “+ 새 추천”으로 추가하세요.</div>';
+    refreshPreview();
+  }
+
+  // list edits (delegated)
+  $('list').addEventListener('input', function(e){
+    var rec = e.target.closest('.rec'); if (!rec) return;
+    var i = Number(rec.getAttribute('data-i')), f = e.target.getAttribute('data-f');
+    if (!recs[i] || !f) return;
+    recs[i][f] = e.target.value;
+    refreshPreview();
+  });
+  $('list').addEventListener('change', function(e){
+    var rec = e.target.closest('.rec'); if (!rec) return;
+    var i = Number(rec.getAttribute('data-i')), f = e.target.getAttribute('data-f');
+    if (recs[i] && f){ recs[i][f] = e.target.value; refreshPreview(); }
+  });
+  $('list').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]'); if (!btn) return;
+    var rec = e.target.closest('.rec'), i = Number(rec.getAttribute('data-i')), act = btn.getAttribute('data-act');
+    if (act === 'del'){ recs.splice(i, 1); renderList(); }
+    else if (act === 'up' && i > 0){ var t = recs[i]; recs[i] = recs[i-1]; recs[i-1] = t; renderList(); }
+    else if (act === 'down' && i < recs.length - 1){ var t2 = recs[i]; recs[i] = recs[i+1]; recs[i+1] = t2; renderList(); }
+  });
+
+  // ---- GitHub load / commit ----
+  function loadFromGitHub(){
+    syncGhFromInputs();
+    status('불러오는 중…');
+    fetch(apiUrl() + '?ref=' + encodeURIComponent(GH.branch), {headers: ghHeaders(), cache:'no-store'}).then(function(res){
+      if (res.status === 404){ sha = null; return fetch('recommendations.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : []; }).then(function(j){ recs = normalizeList(j); status('원격에 파일이 없어 현재 배포본을 불러왔어요 (' + recs.length + '개). 커밋하면 새로 생성됩니다.'); renderList(); }); }
+      if (res.status === 401){ status('토큰이 유효하지 않아요 (401). 토큰을 확인하세요.', 'err'); return; }
+      if (!res.ok){ status('불러오기 실패: ' + res.status, 'err'); return; }
+      return res.json().then(function(data){ sha = data.sha; recs = normalizeList(JSON.parse(base64ToUtf8(data.content))); status('현재 배포본을 불러왔어요 (' + recs.length + '개).', 'ok'); renderList(); });
+    }).catch(function(){ status('네트워크 오류로 불러오지 못했어요.', 'err'); });
+  }
+
+  function commit(){
+    syncGhFromInputs();
+    if (!token()){ status('먼저 GitHub 토큰을 입력하세요.', 'err'); return; }
+    var empties = recs.filter(function(r){ return !String(r.title || '').trim(); }).length;
+    if (empties){ status('제목이 빈 추천이 ' + empties + '개 있어요. 채우거나 삭제 후 커밋하세요.', 'err'); return; }
+    $('commitBtn').disabled = true; status('최신 상태 확인 중…');
+    fetch(apiUrl() + '?ref=' + encodeURIComponent(GH.branch), {headers: ghHeaders(), cache:'no-store'})
+      .then(function(res){ if (res.ok) return res.json().then(function(d){ sha = d.sha; }); if (res.status === 404){ sha = null; } })
+      .catch(function(){})
+      .then(function(){
+        var body = {message:'Update recommendations (' + new Date().toISOString().slice(0,10) + ')', content: utf8ToBase64(jsonText()), branch: GH.branch};
+        if (sha) body.sha = sha;
+        status('GitHub에 커밋 중…');
+        return fetch(apiUrl(), {method:'PUT', headers: ghHeaders({'Content-Type':'application/json'}), body: JSON.stringify(body)});
+      })
+      .then(function(res){
+        if (!res) return;
+        return res.json().then(function(out){
+          if (res.ok){ sha = out.content && out.content.sha; var c = out.commit && out.commit.sha ? out.commit.sha.slice(0,7) : ''; status('✅ GitHub에 반영했어요 (커밋 ' + c + '). Vercel이 곧 재배포합니다.', 'ok'); }
+          else if (res.status === 401){ status('토큰이 유효하지 않아요 (401).', 'err'); }
+          else if (res.status === 403){ status('권한이 부족해요 (403). 토큰 권한(Contents: write)과 저장소 접근을 확인하세요.', 'err'); }
+          else if (res.status === 404){ status('저장소/경로/브랜치를 찾을 수 없어요 (404).', 'err'); }
+          else if (res.status === 409){ status('충돌(409). “배포본 불러오기”로 최신본을 받은 뒤 다시 커밋하세요.', 'err'); }
+          else { status('커밋 실패: ' + res.status + ' — ' + (out.message || ''), 'err'); }
+        });
+      })
+      .catch(function(){ status('커밋 중 네트워크 오류가 발생했어요.', 'err'); })
+      .then(function(){ $('commitBtn').disabled = false; });
+  }
+
+  function verify(){
+    syncGhFromInputs();
+    if (!token()){ status('토큰을 입력하세요.', 'err'); return; }
+    status('연결 확인 중…');
+    fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo, {headers: ghHeaders(), cache:'no-store'}).then(function(res){
+      return res.json().then(function(d){
+        if (res.ok){ status('연결 OK · ' + d.full_name + ' (기본 브랜치 ' + d.default_branch + ')' + (d.permissions && d.permissions.push ? ' · 쓰기 권한 있음' : ' · 쓰기 권한 확인 필요'), d.permissions && d.permissions.push ? 'ok' : 'err'); }
+        else if (res.status === 401){ status('토큰이 유효하지 않아요 (401).', 'err'); }
+        else { status('확인 실패: ' + res.status + ' — ' + (d.message || ''), 'err'); }
+      });
+    }).catch(function(){ status('네트워크 오류.', 'err'); });
+  }
+
+  function copyJson(){
+    var text = jsonText();
+    function fallback(){ var ta = $('jsonPreview'); ta.focus(); ta.select(); try { document.execCommand('copy'); status('JSON을 복사했어요.', 'ok'); } catch (e) { status('복사 실패 — 직접 선택해 복사하세요.', 'err'); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ status('JSON을 복사했어요.', 'ok'); }, fallback); else fallback();
+  }
+  function downloadJson(){
+    try { var blob = new Blob([jsonText()], {type:'application/json'}); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = 'recommendations.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); status('recommendations.json을 다운로드했어요.', 'ok'); }
+    catch (e){ status('다운로드 실패.', 'err'); }
+  }
+
+  // ---- unlock flow ----
+  function keyFromUrl(){
+    var k = null; try { k = new URLSearchParams(location.search).get('key'); } catch (_) {}
+    if (!k && location.hash){ var m = /(?:^#|[#&])key=([^&]+)/.exec(location.hash); if (m) k = decodeURIComponent(m[1]); }
+    return k;
+  }
+  function unlock(){
+    $('lock').classList.add('hidden'); $('panel').classList.remove('hidden');
+    try { sessionStorage.setItem('oneul.adminOK', '1'); } catch (_) {}
+    loadCfg();
+    if (token()) loadFromGitHub();
+  }
+  function tryUnlock(k){ if (k && cyrb53(String(k)) === ADMIN_HASH){ unlock(); return true; } return false; }
+
+  $('unlockBtn').addEventListener('click', function(){ if (!tryUnlock($('keyInput').value.trim())){ $('lockMsg').textContent = '키가 올바르지 않아요.'; $('lockMsg').className = 'status err'; } });
+  $('keyInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('unlockBtn').click(); });
+  $('loadBtn').addEventListener('click', loadFromGitHub);
+  $('commitBtn').addEventListener('click', commit);
+  $('verifyBtn').addEventListener('click', verify);
+  $('copyBtn').addEventListener('click', copyJson);
+  $('downloadBtn').addEventListener('click', downloadJson);
+  $('addBtn').addEventListener('click', function(){ recs.push(normalizeRec({title:'', category:'life', emoji:'✨', priority:'medium'}, recs.length)); renderList(); window.scrollTo(0, document.body.scrollHeight); });
+  $('clearTokenBtn').addEventListener('click', function(){ try { localStorage.removeItem(LS_TOKEN); } catch (_) {} $('ghToken').value = ''; status('토큰을 지웠어요.'); });
+  ['ghOwner','ghRepo','ghBranch','ghPath','ghToken'].forEach(function(id){ $(id).addEventListener('change', syncGhFromInputs); });
+
+  // auto-unlock if key in URL or already unlocked this session
+  var urlKey = keyFromUrl();
+  var sessionOK = false; try { sessionOK = sessionStorage.getItem('oneul.adminOK') === '1'; } catch (_) {}
+  if (urlKey) tryUnlock(urlKey);
+  else if (sessionOK) unlock();
+})();
+</script>
+</body>
+</html>
