@@ -36,15 +36,11 @@
   @keyframes finaleFlash { 0%,100%{opacity:0} 12%{opacity:.75} 30%{opacity:.08} 48%{opacity:.35} 70%{opacity:0} }
   @keyframes recommendSlide { from{transform:translateX(104%)} to{transform:translateX(0)} }
   @keyframes recommendCardIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
-  @keyframes buddyWalk { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-3px) rotate(1deg)} }
-  @keyframes buddyRun { 0%,100%{transform:translateY(0) rotate(-3deg) scaleY(.98)} 50%{transform:translateY(-5px) rotate(3deg) scaleY(1.02)} }
-  @keyframes buddyIdle { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-1px) scale(1.012)} }
-  @keyframes buddyDance { 0%{transform:rotate(-9deg) translateY(0)} 25%{transform:rotate(0) translateY(-5px)} 50%{transform:rotate(9deg) translateY(0)} 75%{transform:rotate(0) translateY(-5px)} 100%{transform:rotate(-9deg) translateY(0)} }
-  @keyframes buddyCheer { 0%,100%{transform:translateY(0) scale(1)} 38%{transform:translateY(-7px) scale(1.06)} 62%{transform:translateY(-7px) scale(1.06)} }
-  @keyframes buddySpark { 0%,100%{opacity:0;transform:translateY(3px) scale(.6) rotate(0)} 35%,70%{opacity:1;transform:translateY(-5px) scale(1) rotate(18deg)} }
-  @keyframes buddyRewardJump { 0%,100%{transform:translateY(0) scale(1)} 45%{transform:translateY(-7px) scale(1.025)} 70%{transform:translateY(1px) scale(.985)} }
+  @keyframes charJump { 0%,100%{transform:translateY(0)} 28%{transform:translateY(-7px)} 52%{transform:translateY(0)} 64%{transform:translateY(-2px)} 78%{transform:translateY(0)} }
+  @keyframes charSway { 0%,100%{transform:rotate(-7deg)} 50%{transform:rotate(7deg)} }
+  @keyframes charIdle { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-1.5px) scale(1.02)} }
+  @keyframes charCelebrate { 0%,100%{transform:translateY(0) scale(1)} 45%{transform:translateY(-9px) scale(1.07)} 70%{transform:translateY(1px) scale(.98)} }
   @keyframes buddyFireworkFly { 0%{transform:translate(-50%,-50%) scale(.25);opacity:1} 72%{opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);opacity:0} }
-  @keyframes coinDrop { 0%{transform:translate(-50%,-34px) rotateY(0) scale(.8);opacity:0} 20%{opacity:1} 76%{transform:translate(-50%,var(--land-y)) rotateY(540deg) scale(1)} 100%{transform:translate(-50%,var(--land-y)) rotateY(600deg) scale(.92);opacity:0} }
 
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -133,31 +129,24 @@
   .badge{font-size:12px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border-radius:999px;white-space:nowrap;}
   .prio-mark{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;box-shadow:0 2px 0 color-mix(in srgb,currentColor 24%,transparent);}
 
-  /* Each task owns an independent character playground. */
-  .task-character-zone{position:absolute;left:43%;right:112px;top:5px;bottom:5px;z-index:1;overflow:hidden;border-radius:16px;pointer-events:none;}
-  .task-character{position:absolute;left:0;top:0;width:48px;height:54px;opacity:1;will-change:transform;transform-origin:50% 100%;}
-  .task-character-shadow{position:absolute;left:50%;bottom:1px;width:27px;height:6px;border-radius:50%;background:rgba(20,25,45,.16);filter:blur(1.5px);transform:translateX(-50%);}
-  .task-character-figure{position:absolute;inset:0;transform-origin:50% 92%;}
-  .task-character-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 1px 1px rgba(36,48,68,.18));user-select:none;backface-visibility:hidden;}
-  .task-character-emote{position:absolute;right:-1px;top:0;color:#FFC94D;font-size:13px;font-weight:950;text-shadow:0 1px 0 #fff;opacity:0;}
-  .task-character.is-walk .task-character-figure{animation:buddyWalk .46s steps(2,end) infinite;}
-  .task-character.is-run .task-character-figure{animation:buddyRun .27s steps(2,end) infinite;}
-  .task-character.is-idle .task-character-figure{animation:buddyIdle 1.8s ease-in-out infinite;}
-  .task-character.is-dance .task-character-figure{animation:buddyDance .62s ease-in-out infinite;}
-  .task-character.is-cheer .task-character-figure{animation:buddyCheer .68s ease-in-out infinite;}
-  .task-character.is-cheer .task-character-emote{animation:buddySpark .68s ease-in-out infinite;}
-  .task-character.is-celebrate-3 .task-character-figure{animation:buddyRewardJump .36s cubic-bezier(.22,.78,.3,1) 3;}
-  .task-character.is-celebrate-5 .task-character-figure{animation:buddyRewardJump .36s cubic-bezier(.22,.78,.3,1) 5;}
-  .task-character.is-celebrate-3 .task-character-emote,.task-character.is-celebrate-5 .task-character-emote{animation:buddySpark .36s ease-in-out infinite;}
-  .buddy-firework-layer,.coin-stack-layer{position:fixed;inset:0;z-index:88;pointer-events:none;overflow:hidden;}
+  /* Each task shows a stationary character whose activity drawing swaps every few seconds. */
+  .task-character-zone{position:absolute;left:44%;right:150px;top:5px;bottom:5px;z-index:1;overflow:visible;border-radius:16px;pointer-events:none;display:flex;align-items:center;justify-content:center;}
+  .task-character{position:relative;flex:none;width:54px;height:60px;opacity:1;will-change:transform;}
+  .task-character-figure{position:absolute;inset:0;transform-origin:50% 92%;filter:drop-shadow(0 2px 2px rgba(36,48,68,.14));}
+  .task-character-figure .mascot{display:block;width:100%;height:100%;user-select:none;}
+  .task-character.is-jump .task-character-figure{animation:charJump .95s ease-in-out infinite;}
+  .task-character.is-sway .task-character-figure{animation:charSway 1.9s ease-in-out infinite;}
+  .task-character.is-idle .task-character-figure{animation:charIdle 2.4s ease-in-out infinite;}
+  .task-character.is-celebrate .task-character-figure{animation:charCelebrate .4s cubic-bezier(.22,.78,.3,1) 4;}
+  .buddy-firework-layer{position:fixed;inset:0;z-index:88;pointer-events:none;overflow:hidden;}
   .buddy-firework-particle{position:fixed;display:block;pointer-events:none;animation:buddyFireworkFly .7s cubic-bezier(.15,.7,.3,1) forwards;}
-  .reward-coin{position:fixed;width:15px;height:15px;border-radius:50%;background:linear-gradient(135deg,#FFF8A8 0 23%,#FFD43B 24% 65%,#E79A17 66%);border:1.5px solid #C77B0A;box-shadow:inset 0 0 0 2px rgba(255,255,255,.38),0 2px 6px rgba(127,75,0,.24);font-size:9px;font-weight:950;color:#A86100;line-height:12px;text-align:center;animation:coinDrop .78s cubic-bezier(.18,.75,.28,1) forwards;}
 
   .character-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
   .character-btn{min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 9px;border-radius:14px;border:1.5px solid var(--field-border);background:var(--field);color:var(--sub);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;transition:border-color .15s,background .15s,color .15s,transform .15s;}
   .character-btn:hover{transform:translateY(-1px);color:var(--text);}
   .character-btn.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--field));color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent);}
-  .character-preview{width:38px;height:44px;object-fit:contain;image-rendering:auto;flex:none;}
+  .character-preview{width:34px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;}
+  .character-preview svg{width:100%;height:100%;}
 
   .edit-btn{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;transition:background .15s;}
   .edit-btn:hover{background:var(--field);}
@@ -361,31 +350,26 @@
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
   button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:3px;}
 
-  /* coin wallet + character shop + reminders */
-  @keyframes coinPop { 0%{transform:scale(1)} 45%{transform:scale(1.45)} 100%{transform:scale(1)} }
-  .coin-fab{position:relative;height:48px;padding:0 13px 0 11px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:6px;
-    background:var(--surface);border:1px solid var(--border);color:var(--text);box-shadow:0 8px 22px rgba(20,25,45,.16);
-    font-family:inherit;font-weight:900;font-size:14px;transition:transform .15s,border-color .15s;}
-  .coin-fab:hover{transform:translateY(-2px);border-color:var(--accent);}
-  .coin-ic{font-size:16px;line-height:1;}
-  .coin-bal{display:inline-block;min-width:10px;text-align:center;}
-  .remind-fab{position:relative;width:48px;height:48px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  /* reminders + notification-mode toggle */
+  .remind-fab,.mode-fab{position:relative;width:48px;height:48px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;
     background:var(--surface);border:1px solid var(--border);color:var(--sub);box-shadow:0 8px 22px rgba(20,25,45,.16);transition:transform .15s,color .15s,background .15s;}
-  .remind-fab:hover{transform:translateY(-2px);color:var(--accent);}
+  .remind-fab:hover,.mode-fab:hover{transform:translateY(-2px);color:var(--accent);}
   .remind-fab.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));}
-  .shop-overlay{z-index:55;}
-  .shop-balance{font-size:13.5px;font-weight:900;color:var(--accent);margin-left:8px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--field));vertical-align:middle;white-space:nowrap;}
-  .shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
-  .shop-card{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px 12px;border-radius:16px;border:1.5px solid var(--field-border);background:var(--field);}
-  .shop-card.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--field));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent);}
-  .shop-emoji{font-size:30px;line-height:1;}
-  .shop-name{font-size:12.5px;font-weight:800;color:var(--text);}
-  .shop-btn{width:100%;padding:8px 6px;border-radius:10px;border:1.5px solid transparent;background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:12.5px;font-weight:850;cursor:pointer;transition:filter .15s;}
-  .shop-btn.buy:hover{filter:brightness(1.05);}
-  .shop-btn.buy[disabled]{background:var(--field);color:var(--sub);border-color:var(--field-border);cursor:not-allowed;opacity:.7;}
-  .shop-btn.owned{background:transparent;border-color:var(--accent);color:var(--accent);}
-  .shop-btn.equipped{background:var(--field);border-color:var(--field-border);color:var(--sub);}
-  .task-character-acc{position:absolute;left:50%;top:-3px;transform:translateX(-50%);font-size:15px;line-height:1;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(20,25,45,.25));}
+  .mode-fab{font-size:19px;line-height:1;font-family:inherit;}
+  .mode-fab.on{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--accent) 30%,var(--border));}
+
+  /* top-right visitor counter */
+  .topbar{display:flex;justify-content:flex-end;margin-bottom:10px;}
+  .visitor-pill{display:inline-flex;align-items:center;gap:9px;padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--field-border);box-shadow:0 4px 14px rgba(20,25,45,.07);}
+  .vp-ico{font-size:14px;line-height:1;}
+  .vp-seg{display:inline-flex;align-items:baseline;gap:4px;}
+  .vp-seg b{font-size:13px;font-weight:850;color:var(--text);letter-spacing:-.01em;}
+  .vp-seg i{font-style:normal;font-size:11px;font-weight:700;color:var(--sub);}
+  .vp-div{width:1px;height:12px;background:var(--field-border);}
+
+  /* per-task delete button */
+  .del-btn{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer;transition:background .15s,color .15s;}
+  .del-btn:hover{background:color-mix(in srgb,#EF5A63 14%,transparent);color:#EF5A63!important;}
   .backup-row{display:flex;gap:8px;flex-wrap:wrap;}
   .backup-row .rec-admin-btn{flex:1;min-width:130px;}
 
@@ -395,10 +379,10 @@
     .list{gap:11px;}
     .card{padding:16px 18px;gap:14px;}
     .card-right{gap:5px;}
-    .task-character-zone{left:46%;right:100px;top:4px;bottom:4px;border-radius:14px;}
-    .task-character{width:41px;height:47px;}
+    .task-character-zone{left:48%;right:118px;top:4px;bottom:4px;border-radius:14px;}
+    .task-character{width:46px;height:52px;}
     .character-btn{flex-direction:column;gap:2px;padding:7px 5px;font-size:11.5px;}
-    .character-preview{width:34px;height:39px;}
+    .character-preview{width:32px;height:38px;}
     .check{width:26px;height:26px;}
     .title{font-size:15.5px;}
     .cal-pop{top:96px;left:20px;}
@@ -432,7 +416,7 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
     .celebration-layer{display:none;}
-    .buddy-firework-layer,.coin-stack-layer{display:none;}
+    .buddy-firework-layer{display:none;}
     .feedback-toast{animation:none!important;opacity:1;}
   }
 
@@ -480,24 +464,23 @@
     neon:       {accent:'#16F5C7',bg:'#08070F',surface:'#12101C',text:'#F3EEFF',sub:'#7E7699',border:'#241E38',shadow:'0 10px 34px rgba(0,0,0,.6)',ringTrack:'#241E38',field:'#1A1728',fieldBorder:'#2E2745',pop:'#12101C'},
     neonPastel: {accent:'#9EF5D5',bg:'#1A1530',surface:'#251E40',text:'#F4EFFF',sub:'#A296C4',border:'#352C57',shadow:'0 10px 34px rgba(20,10,45,.5)',ringTrack:'#352C57',field:'#2B2350',fieldBorder:'#3D3468',pop:'#251E40'}
   };
-  var CHARACTER_OPTIONS = {
-    a:{label:'플래너',src:'assets/characters/character-a.png'},
-    b:{label:'다이어리',src:'assets/characters/character-b.png'},
-    c:{label:'액티브',src:'assets/characters/character-c.png'}
+  // Three character color styles; each is drawn on the fly as an SVG mascot.
+  var CHAR_PALETTES = {
+    a:{label:'민트', body:'#4FD1B5', dark:'#2BB79A', belly:'#E7FBF5'},
+    b:{label:'코랄', body:'#FF9DB0', dark:'#F07C93', belly:'#FFEFF3'},
+    c:{label:'블루', body:'#8FA8FF', dark:'#6C8BFF', belly:'#EDF1FF'}
   };
   var CHARACTER_KEYS = ['a','b','c'];
-  var ACCESSORIES = [
-    {id:'ribbon',  emoji:'🎀', name:'리본',   price:20},
-    {id:'cap',     emoji:'🧢', name:'캡모자', price:35},
-    {id:'star',    emoji:'⭐', name:'별',     price:45},
-    {id:'hat',     emoji:'🎩', name:'중절모', price:55},
-    {id:'clover',  emoji:'🍀', name:'클로버', price:60},
-    {id:'snow',    emoji:'❄️', name:'눈송이', price:60},
-    {id:'grad',    emoji:'🎓', name:'학사모', price:70},
-    {id:'fire',    emoji:'🔥', name:'불꽃',   price:80},
-    {id:'crown',   emoji:'👑', name:'왕관',   price:120},
-    {id:'rainbow', emoji:'🌈', name:'무지개', price:150}
+  // Each character cycles through these six activity "drawings", swapping every few seconds.
+  var ACTIVITIES = [
+    ['workout','운동','🏋️'],
+    ['meditate','명상','🧘'],
+    ['walk','산책','🚶'],
+    ['daily','일상','☀️'],
+    ['study','공부','📚'],
+    ['rest','휴식','😴']
   ];
+  var ACTIVITY_KEYS = ACTIVITIES.map(function(a){ return a[0]; });
   var PRIO_COLORS = {
     neon:       {high:'#FF2D95',medium:'#FFD23F',low:'#16F5C7'},
     neonPastel: {high:'#FF9EC4',medium:'#FFE59E',low:'#9EF5D5'},
@@ -629,13 +612,11 @@
     theme: 'light',
     soundOn: true,
     airdropSeeded: false,
-    coins: 0,
-    coinLog: {},              // 'dateKey|taskId' -> true, so each task-date rewards once (no farming)
-    ownedAccessories: [],
-    equippedAccessory: null,
-    showShop: false,
     remindersOn: false,
+    reminderSound: true,      // true → chime + banner, false → banner-only
     showReminderGuide: false,
+    visitToday: null,         // live visitor counts (not persisted in the app blob)
+    visitTotal: null,
     showRecommendations: false,
     recommendationFilter: 'all',
     _recommendAnim: false,
@@ -665,7 +646,64 @@
   function prioColor(prio){ return (PRIO_COLORS[state.theme] || PRIO_COLORS._default)[prio]; }
   function cardGrad(prio){ return (CARD_GRAD[state.theme] || CARD_GRAD.light)[prio]; }
   function characterKey(value, fallbackIndex){
-    return CHARACTER_OPTIONS[value] ? value : CHARACTER_KEYS[Math.abs(Number(fallbackIndex) || 0) % CHARACTER_KEYS.length];
+    return CHAR_PALETTES[value] ? value : CHARACTER_KEYS[Math.abs(Number(fallbackIndex) || 0) % CHARACTER_KEYS.length];
+  }
+  function activityMeta(act){
+    for (var i = 0; i < ACTIVITIES.length; i++){ if (ACTIVITIES[i][0] === act) return ACTIVITIES[i]; }
+    return ACTIVITIES[3];
+  }
+  // Build one activity "drawing" of the mascot as a self-contained SVG.
+  function mascotSVG(style, activity){
+    var pal = CHAR_PALETTES[style] || CHAR_PALETTES.a;
+    var body = pal.body, dark = pal.dark, belly = pal.belly;
+    var closed = (activity === 'meditate' || activity === 'rest');
+    var eyes = closed
+      ? '<path d="M17.6 26.6c1.1 1.2 2.9 1.2 4 0" stroke="#3A3352" stroke-width="1.6" fill="none" stroke-linecap="round"></path><path d="M26.4 26.6c1.1 1.2 2.9 1.2 4 0" stroke="#3A3352" stroke-width="1.6" fill="none" stroke-linecap="round"></path>'
+      : '<circle cx="19.7" cy="26.4" r="2.15" fill="#3A3352"></circle><circle cx="28.3" cy="26.4" r="2.15" fill="#3A3352"></circle><circle cx="20.5" cy="25.6" r=".72" fill="#fff"></circle><circle cx="29.1" cy="25.6" r=".72" fill="#fff"></circle>';
+    var mouth = (activity === 'rest')
+      ? '<ellipse cx="24" cy="31" rx="1.6" ry="2" fill="#C15E7E"></ellipse>'
+      : (activity === 'workout'
+          ? '<path d="M21.4 30.2c1.6 2.2 3.6 2.2 5.2 0" stroke="#C15E7E" stroke-width="1.6" fill="#fff" stroke-linecap="round"></path>'
+          : '<path d="M21.7 30.6c1.3 1.6 3.3 1.6 4.6 0" stroke="#C15E7E" stroke-width="1.6" fill="none" stroke-linecap="round"></path>');
+    var cheeks = '<ellipse cx="16.8" cy="29.6" rx="1.9" ry="1.3" fill="#FF8FA6" opacity=".5"></ellipse><ellipse cx="31.2" cy="29.6" rx="1.9" ry="1.3" fill="#FF8FA6" opacity=".5"></ellipse>';
+    function limb(sx, sy, hx, hy){
+      return '<path d="M' + sx + ' ' + sy + ' L' + hx + ' ' + hy + '" stroke="' + body + '" stroke-width="4.6" stroke-linecap="round"></path>' +
+             '<circle cx="' + hx + '" cy="' + hy + '" r="2.9" fill="' + belly + '" stroke="' + dark + '" stroke-width="1"></circle>';
+    }
+    var behind = '', front = '', extra = '';
+    if (activity === 'workout'){
+      front = limb(16, 31, 12.5, 17) + limb(32, 31, 35.5, 17) +
+              '<rect x="9" y="14.5" width="7" height="4.5" rx="2.25" fill="' + dark + '"></rect>' +
+              '<rect x="32" y="14.5" width="7" height="4.5" rx="2.25" fill="' + dark + '"></rect>';
+      extra = '<path d="M34 20c1 1.4 1 2.6 0 4" stroke="#4DA9FF" stroke-width="1.3" fill="none" stroke-linecap="round"></path>';
+    } else if (activity === 'meditate'){
+      behind = '<circle cx="24" cy="27" r="17.5" fill="none" stroke="' + dark + '" stroke-width="1" opacity=".25" stroke-dasharray="2 3"></circle>';
+      front = limb(16.5, 33, 21.5, 38) + limb(31.5, 33, 26.5, 38);
+    } else if (activity === 'walk'){
+      front = limb(30, 32, 33.5, 38) + limb(18, 32, 29.5, 34);
+    } else if (activity === 'daily'){
+      front = limb(16, 32, 12.5, 40) + limb(32, 31, 37, 15);
+      extra = '<path d="M37 12l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8-1.8-.9 1.8-.9z" fill="#FFC94D"></path>';
+    } else if (activity === 'study'){
+      front = limb(16, 32, 18, 35.5) + limb(32, 32, 30, 35.5) +
+              '<rect x="16.5" y="33" width="15" height="9.5" rx="1.6" fill="#fff" stroke="' + dark + '" stroke-width="1.2"></rect>' +
+              '<path d="M24 33.4v9.1" stroke="' + dark + '" stroke-width="1"></path>' +
+              '<path d="M19 36.2h3.5M25.5 36.2h3.5M19 38.6h3.5M25.5 38.6h3.5" stroke="' + dark + '" stroke-width=".8" opacity=".55" stroke-linecap="round"></path>';
+    } else { // rest
+      front = limb(16, 32, 12.5, 40) + limb(32, 32, 35.5, 40);
+      extra = '<text x="34" y="18" font-size="7" font-weight="800" fill="' + dark + '">z</text><text x="38" y="13" font-size="5" font-weight="800" fill="' + dark + '" opacity=".7">z</text>';
+    }
+    var meta = activityMeta(activity);
+    var badge = '<text x="6" y="12" font-size="12">' + meta[2] + '</text>';
+    return '<svg class="mascot" viewBox="0 0 48 54" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<ellipse cx="24" cy="50" rx="12" ry="2.8" fill="rgba(20,25,45,.15)"></ellipse>' +
+      behind +
+      '<ellipse cx="19.5" cy="45" rx="4" ry="3" fill="' + dark + '"></ellipse>' +
+      '<ellipse cx="28.5" cy="45" rx="4" ry="3" fill="' + dark + '"></ellipse>' +
+      '<path d="M24 11.5c-8.2 0-13.2 6.2-13.2 15.4 0 8.2 5.2 13.6 13.2 13.6s13.2-5.4 13.2-13.6c0-9.2-5-15.4-13.2-15.4z" fill="' + body + '" stroke="' + dark + '" stroke-width="1.6"></path>' +
+      '<ellipse cx="24" cy="31" rx="7.6" ry="8.6" fill="' + belly + '"></ellipse>' +
+      front + cheeks + eyes + mouth + extra + badge +
+    '</svg>';
   }
 
   // ---------- recurrence + completion logic ----------
@@ -806,7 +844,7 @@
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         tasks: state.tasks, completions: state.completions, tabs: state.tabs, theme: state.theme, sortMode: state.sortMode, soundOn: state.soundOn, airdropSeeded: state.airdropSeeded,
-        coins: state.coins, coinLog: state.coinLog, ownedAccessories: state.ownedAccessories, equippedAccessory: state.equippedAccessory, remindersOn: state.remindersOn
+        remindersOn: state.remindersOn, reminderSound: state.reminderSound
       }));
     } catch (e) {}
   }
@@ -823,11 +861,8 @@
           if (d.sortMode) state.sortMode = d.sortMode;
           if (d.theme && THEMES[d.theme]) state.theme = d.theme;
           if (typeof d.soundOn === 'boolean') state.soundOn = d.soundOn;
-          if (typeof d.coins === 'number') state.coins = d.coins;
-          if (d.coinLog) state.coinLog = d.coinLog;
-          if (Array.isArray(d.ownedAccessories)) state.ownedAccessories = d.ownedAccessories;
-          if (d.equippedAccessory) state.equippedAccessory = d.equippedAccessory;
           if (typeof d.remindersOn === 'boolean') state.remindersOn = d.remindersOn;
+          if (typeof d.reminderSound === 'boolean') state.reminderSound = d.reminderSound;
           state.airdropSeeded = !!d.airdropSeeded;
           if (!state.airdropSeeded){                    // one-time: give existing users the 에어드랍 tab (still deletable)
             if (!state.tabs.some(function(t){ return /에어\s*드랍|air\s*drop/i.test(t.name || ''); })) state.tabs.push({id:'t-airdrop', name:'에어드랍'});
@@ -841,7 +876,7 @@
   }
   function seed(){
     var k = todayKey();
-    state.tabs = [{id:'t-work', name:'업무'}, {id:'t-life', name:'개인'}, {id:'t-airdrop', name:'에어드랍'}];
+    state.tabs = [{id:'t-life', name:'일상'}, {id:'t-work', name:'업무'}, {id:'t-airdrop', name:'에어드랍'}];
     state.airdropSeeded = true;
     state.tasks = [
       {id:1, title:'모닝 스트레칭 15분',         priority:'low',    character:'a', tabId:'t-life', time:'07:30', repeat:{mode:'daily'},                          startKey:k},
@@ -852,7 +887,7 @@
       {id:6, title:'주간 회고 노트 작성',         priority:'medium', character:'c', tabId:'t-work', memo:'이번 주 배운 점 3가지와 다음 주 목표 정리', repeat:{mode:'interval', n:7},                  startKey:k},
       {id:7, title:'영양제 챙겨 먹기',            priority:'low',    character:'a', tabId:'t-life', time:'21:00', repeat:{mode:'daily'},                          startKey:k},
       {id:8, title:'택배 수령',                   priority:'medium', character:'b', tabId:'t-life', time:'18:00', memo:'경비실에 맡겨달라고 요청함',                 repeat:{mode:'none'},                           startKey:k},
-      {id:9, title:'데일리 체크인 보상 받기',     priority:'medium', character:'c', tabId:'t-airdrop', time:'09:00', memo:'완료하면 코인 보상이 쏟아져요',            repeat:{mode:'daily'},                          startKey:k}
+      {id:9, title:'데일리 체크인 완료하기',       priority:'medium', character:'c', tabId:'t-airdrop', time:'09:00', memo:'오늘의 에어드랍 체크인 잊지 않기',            repeat:{mode:'daily'},                          startKey:k}
     ];
     state.completions = {}; state.completions[k] = {1:true, 3:true, 7:true};
   }
@@ -876,6 +911,19 @@
     s.setProperty('--on-accent', neon() ? '#0B0A14' : '#fff');
     document.body.style.background = t.bg;
     var themeMeta = document.querySelector('meta[name="theme-color"]'); if (themeMeta) themeMeta.setAttribute('content', t.bg);
+  }
+
+  function buildTopbar(){
+    var today = state.visitToday == null ? '–' : state.visitToday;
+    var total = state.visitTotal == null ? '–' : state.visitTotal;
+    return '<div class="topbar">' +
+      '<div class="visitor-pill" title="접속자 수 · 오늘 / 전체">' +
+        '<span class="vp-ico" aria-hidden="true">👥</span>' +
+        '<span class="vp-seg"><b data-vp="today">' + today + '</b><i>오늘</i></span>' +
+        '<span class="vp-div" aria-hidden="true"></span>' +
+        '<span class="vp-seg"><b data-vp="total">' + total + '</b><i>전체</i></span>' +
+      '</div>' +
+    '</div>';
   }
 
   function buildHeader(list){
@@ -968,16 +1016,12 @@
     return '<span class="prio-mark" aria-hidden="true" style="background:' + prioColor(priority) + ';color:' + prioColor(priority) + '"></span>';
   }
 
-  function accessoryEmoji(id){ var a = ACCESSORIES.find(function(x){ return x.id === id; }); return a ? a.emoji : ''; }
   function taskCharacterHtml(task){
-    var key = characterKey(task.character, task.id), option = CHARACTER_OPTIONS[key];
-    var accEmoji = state.equippedAccessory ? accessoryEmoji(state.equippedAccessory) : '';
-    var accHtml = accEmoji ? '<span class="task-character-acc">' + accEmoji + '</span>' : '';
+    var style = characterKey(task.character, task.id);
+    var startAct = ACTIVITY_KEYS[(Math.abs(Number(task.id) || 0)) % ACTIVITY_KEYS.length];
     return '<span class="task-character-zone" aria-hidden="true">' +
-      '<span class="task-character is-idle" data-card-roamer="' + task.id + '">' +
-        '<span class="task-character-shadow"></span>' +
-        '<span class="task-character-figure">' + accHtml + '<img class="task-character-img" src="' + option.src + '" alt="" draggable="false"></span>' +
-        '<span class="task-character-emote">✦</span>' +
+      '<span class="task-character is-idle" data-char="' + task.id + '" data-char-style="' + style + '" data-activity="' + startAct + '">' +
+        '<span class="task-character-figure">' + mascotSVG(style, startAct) + '</span>' +
       '</span>' +
     '</span>';
   }
@@ -1045,6 +1089,9 @@
         '<span class="badge" style="' + badgeStyle + '">' + PRIO_LABEL[task.priority] + '</span>' +
         '<button class="edit-btn" data-action="edit" data-id="' + task.id + '" style="color:' + subColor + '" aria-label="편집">' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 20h4L18.5 9.5a2 2 0 000-3l-1-1a2 2 0 00-3 0L4 16v4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
+        '</button>' +
+        '<button class="del-btn" data-action="del-inline" data-id="' + task.id + '" style="color:' + subColor + '" aria-label="삭제">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V5a1 1 0 011-1h2a1 1 0 011 1v2M8 7l.7 12a1.5 1.5 0 001.5 1.4h3.6a1.5 1.5 0 001.5-1.4L17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
         '</button>' +
       '</div>' +
     '</div>';
@@ -1149,9 +1196,9 @@
     }).join('');
 
     var characterRow = CHARACTER_KEYS.map(function(key){
-      var option = CHARACTER_OPTIONS[key], selected = characterKey(d.character, 0) === key;
+      var option = CHAR_PALETTES[key], selected = characterKey(d.character, 0) === key;
       return '<button class="character-btn' + (selected ? ' sel' : '') + '" data-action="set-character" data-character="' + key + '" aria-pressed="' + selected + '">' +
-        '<img class="character-preview" src="' + option.src + '" alt=""><span>' + option.label + '</span></button>';
+        '<span class="character-preview">' + mascotSVG(key, 'daily') + '</span><span>' + option.label + '</span></button>';
     }).join('');
 
     var timeRow = '<div class="cond-row time-row" style="margin-bottom:20px">' +
@@ -1431,30 +1478,6 @@
       '</div></div>';
   }
 
-  function buildShop(){
-    if (!state.showShop) return '';
-    var owned = state.ownedAccessories || [];
-    var cards = ACCESSORIES.map(function(a){
-      var isOwned = owned.indexOf(a.id) !== -1;
-      var isEquip = state.equippedAccessory === a.id;
-      var btn;
-      if (isEquip) btn = '<button class="shop-btn equipped" data-action="equip-accessory" data-acc="' + a.id + '">착용 해제</button>';
-      else if (isOwned) btn = '<button class="shop-btn owned" data-action="equip-accessory" data-acc="' + a.id + '">착용</button>';
-      else {
-        var afford = state.coins >= a.price;
-        btn = '<button class="shop-btn buy" data-action="buy-accessory" data-acc="' + a.id + '"' + (afford ? '' : ' disabled aria-disabled="true"') + '>🪙 ' + a.price + '</button>';
-      }
-      return '<div class="shop-card' + (isEquip ? ' sel' : '') + '"><div class="shop-emoji">' + a.emoji + '</div><div class="shop-name">' + esc(a.name) + '</div>' + btn + '</div>';
-    }).join('');
-    return '<div class="overlay shop-overlay" data-action="close-shop">' +
-      '<div class="modal shop-modal" data-action="stop" style="animation:slideUp .3s cubic-bezier(.22,1,.36,1);">' +
-        '<div class="modal-head"><div class="modal-title">코인 상점 <span class="shop-balance">🪙 ' + state.coins + '</span></div>' +
-          '<button class="modal-close" data-action="close-shop" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div>' +
-        '<div class="rec-admin-note" style="margin-bottom:16px">할 일을 완료하면 코인이 쌓여요(에어드랍 탭은 더 많이!). 캐릭터가 쓸 장식을 사서 <b>모든 카드의 캐릭터</b>에 씌워보세요.</div>' +
-        '<div class="shop-grid">' + cards + '</div>' +
-      '</div></div>';
-  }
-
   function buildReminderGuide(){
     if (!state.showReminderGuide) return '';
     // Small theme-aware illustrations (address bar → allow toggle → reload + bell).
@@ -1519,11 +1542,11 @@
     var soundIcon = state.soundOn
       ? '<path d="M5 10v4h3l4 3V7l-4 3H5z" fill="currentColor"></path><path d="M15 9.2a4 4 0 010 5.6M17.7 6.5a7.8 7.8 0 010 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>'
       : '<path d="M5 10v4h3l4 3V7l-4 3H5z" fill="currentColor"></path><path d="M15.5 10l4 4M19.5 10l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>';
+    var remindModeFab = state.remindersOn
+      ? '<button class="mode-fab' + (state.reminderSound ? ' on' : '') + '" data-action="toggle-reminder-sound" aria-pressed="' + state.reminderSound + '" aria-label="알림 방식 ' + (state.reminderSound ? '소리' : '배너만') + '" title="알림 방식: ' + (state.reminderSound ? '소리 + 배너' : '배너만') + '">' + (state.reminderSound ? '🔊' : '🔕') + '</button>'
+      : '';
     return pop +
     '<div class="utility-dock">' +
-      '<button class="coin-fab" data-action="open-shop" aria-label="코인 상점 열기" title="코인 상점">' +
-        '<span class="coin-ic" aria-hidden="true">🪙</span><span class="coin-bal" data-coin-balance>' + state.coins + '</span>' +
-      '</button>' +
       '<button class="stats-fab" data-action="open-stats" aria-label="달성 기록 보기" title="달성 기록">' +
         '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>' +
       '</button>' +
@@ -1536,6 +1559,7 @@
       '<button class="remind-fab' + (state.remindersOn ? ' on' : '') + '" data-action="toggle-reminders" aria-label="시간 알림 ' + (state.remindersOn ? '끄기' : '켜기') + '" aria-pressed="' + state.remindersOn + '" title="시간 알림 ' + (state.remindersOn ? '켜짐' : '꺼짐') + '">' +
         '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M10 20a2 2 0 004 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>' + (state.remindersOn ? '' : '<path d="M4 4l16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>') + '</svg>' +
       '</button>' +
+      remindModeFab +
     '</div>' +
     '<div class="sr-only" aria-live="polite" aria-atomic="true" data-live-region></div>';
   }
@@ -1546,11 +1570,11 @@
     var modalScroll = oldModal ? oldModal.scrollTop : null;
     var recommendScroll = oldRecommend ? oldRecommend.scrollTop : null;
     var statsScroll = oldStats ? oldStats.scrollTop : null;
-    rememberCardRoamers();
     applyThemeVars();
     var list = activeTasks(state.selectedKey);
     var html = '<div class="app" data-neon="' + (neon() ? '1' : '0') + '" data-rec-open="' + (state.showRecommendations ? '1' : '0') + '">' +
       '<div class="wrap">' +
+        buildTopbar() +
         buildHeader(list) +
         buildTabBar() +
         (list.length >= 2 ? buildSortRow() : '') +
@@ -1562,7 +1586,6 @@
       buildRecommendations() +
       buildRecEditor() +
       buildRecExport() +
-      buildShop() +
       buildReminderGuide() +
       buildThemePicker() +
     '</div>';
@@ -1596,7 +1619,7 @@
       state._focusRecommend = false;
       var rclose = root.querySelector('.recommend-close'); if (rclose) rclose.focus();
     }
-    syncCardRoamers();
+    startCharacterCycle();
   }
 
   // ---------- layered audio + feedback ----------
@@ -1649,24 +1672,6 @@
     } else if (kind === 'disable'){
       tone(ctx, 493.88, 0, .13, .021, 329.63, 'sine');
     }
-  }
-
-  function isAirdropTask(task){
-    if (!task) return false;
-    var tab = state.tabs.find(function(item){ return item.id === task.tabId; });
-    return !!(tab && /에어\s*드랍|air\s*drop/i.test(tab.name || ''));
-  }
-
-  function playAirdropRewardSound(){
-    var ctx = audioContext(); if (!ctx) return;
-    // Bright two-note "ka-ching" followed by short metallic coin-stack pings.
-    tone(ctx, 987.77, 0, .12, .042, 1318.51, 'triangle');
-    tone(ctx, 1567.98, .075, .22, .036, 2093, 'sine');
-    [0,.065,.13,.195,.26,.325,.39].forEach(function(delay, i){
-      var hz = 1760 + (i % 3) * 190 - i * 24;
-      tone(ctx, hz, .23 + delay, .09 + i * .006, .024 - i * .0018, hz * .94, i % 2 ? 'triangle' : 'sine');
-    });
-    tone(ctx, 246.94, .7, .16, .018, 196, 'triangle');
   }
 
   function prepareRichAudio(){
@@ -2044,36 +2049,6 @@
     announce(rec.title + ' 루틴을 매일 반복으로 추가했어요.');
   }
 
-  // ---------- coin wallet + character shop ----------
-  function awardCoins(id, key, airdrop, allComplete){
-    var logKey = key + '|' + id;
-    if (state.coinLog[logKey]) return 0;              // reward each task-date only once (no farming via undo)
-    state.coinLog[logKey] = true;
-    var earned = airdrop ? 12 : 3;
-    if (allComplete) earned += 20;
-    state.coins += earned;
-    var el = root.querySelector('[data-coin-balance]');
-    if (el){
-      el.textContent = state.coins;
-      if (motionAllowed()){ el.style.animation = 'none'; try { el.getBoundingClientRect(); } catch (_) {} el.style.animation = 'coinPop .5s ease'; }
-    }
-    return earned;
-  }
-  function buyAccessory(accId){
-    var a = ACCESSORIES.find(function(x){ return x.id === accId; }); if (!a) return;
-    if ((state.ownedAccessories || []).indexOf(accId) !== -1) return;
-    if (state.coins < a.price){ playSound('disable'); showToast('코인이 부족해요'); return; }
-    state.coins -= a.price;
-    state.ownedAccessories = (state.ownedAccessories || []).concat([accId]);
-    state.equippedAccessory = accId;                  // auto-equip on purchase
-    save(); render(); playSound('save'); showToast(a.name + ' 구매 완료 · 착용했어요');
-  }
-  function equipAccessory(accId){
-    if ((state.ownedAccessories || []).indexOf(accId) === -1) return;
-    state.equippedAccessory = (state.equippedAccessory === accId) ? null : accId;
-    save(); render(); playSound('enable');
-  }
-
   // ---------- time reminders (local notifications while the app/PWA is running) ----------
   var reminderTimer = null, reminderFired = {}, reminderDay = '';
   var REMIND_WINDOW = 120000;   // fire if we notice within 2 min of the time → survives ~60s background throttling
@@ -2118,9 +2093,9 @@
       var due = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0).getTime();
       if (nowMs >= due && nowMs < due + REMIND_WINDOW){
         reminderFired[fk] = true;
-        playReminderChime();
+        if (state.reminderSound) playReminderChime();   // sound version → chime; banner version → silent
         try {
-          var n = new Notification(task.title, {body:'지금 할 시간이에요 · ' + fmtTime(task.time), tag:fk, icon:'assets/icons/icon-192.png'});
+          var n = new Notification(task.title, {body:'지금 할 시간이에요 · ' + fmtTime(task.time), tag:fk, icon:'assets/icons/icon-192.png', silent:!state.reminderSound});
           n.onclick = function(){ try { window.focus(); } catch (_) {} this.close(); };
         } catch (_) {}
       }
@@ -2130,23 +2105,32 @@
   function wakeReminders(){ if (state.remindersOn && document.visibilityState !== 'hidden') checkReminders(); }
   document.addEventListener('visibilitychange', wakeReminders);
   window.addEventListener('focus', wakeReminders);
+  function reminderOnToast(){
+    return state.reminderSound ? '시간 알림을 켰어요 · 소리 + 배너로 알려드려요' : '시간 알림을 켰어요 · 배너로만 알려드려요';
+  }
   function toggleReminders(){
     if (state.remindersOn){ state.remindersOn = false; save(); render(); stopReminderLoop(); showToast('시간 알림을 껐어요'); return; }
     if (!('Notification' in window)){ showToast('이 브라우저는 알림을 지원하지 않아요'); return; }
     ensureReminderAudio();   // this tap is a user gesture → unlock audio now so the alarm chime works later
-    if (Notification.permission === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 소리와 함께 울려요'); return; }
+    if (Notification.permission === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast(reminderOnToast()); return; }
     if (Notification.permission === 'denied'){ state.showReminderGuide = true; render(); return; }
     Notification.requestPermission().then(function(perm){
-      if (perm === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast('시간 알림을 켰어요 · 앱이 열려 있을 때 소리와 함께 울려요'); }
+      if (perm === 'granted'){ state.remindersOn = true; save(); render(); startReminderLoop(); showToast(reminderOnToast()); }
       else { state.showReminderGuide = true; render(); }
     }).catch(function(){});
+  }
+  function toggleReminderSound(){
+    state.reminderSound = !state.reminderSound;
+    if (state.reminderSound) ensureReminderAudio();
+    save(); render();
+    showToast(state.reminderSound ? '알림 방식: 소리 + 배너' : '알림 방식: 배너만');
   }
 
   // ---------- data backup / restore ----------
   function exportBackup(){
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (_) {}
-    if (!raw) raw = {tasks:state.tasks, completions:state.completions, tabs:state.tabs, theme:state.theme, sortMode:state.sortMode, soundOn:state.soundOn, airdropSeeded:state.airdropSeeded, coins:state.coins, coinLog:state.coinLog, ownedAccessories:state.ownedAccessories, equippedAccessory:state.equippedAccessory, remindersOn:state.remindersOn};
+    if (!raw) raw = {tasks:state.tasks, completions:state.completions, tabs:state.tabs, theme:state.theme, sortMode:state.sortMode, soundOn:state.soundOn, airdropSeeded:state.airdropSeeded, remindersOn:state.remindersOn, reminderSound:state.reminderSound};
     var payload = {app:'oneul-todo', v:2, exportedAt:new Date().toISOString(), data:raw};
     try {
       var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
@@ -2192,12 +2176,9 @@
       var combo = registerCombo();
       var task = state.tasks.find(function(t){ return t.id === id; });
       var acc = prioColor(task.priority);
-      var airdropReward = isAirdropTask(task);
-      awardCoins(id, key, airdropReward, allComplete); save();
       var wrap = root.querySelector('[data-check-wrap="' + id + '"]');
       previewCompletedCard(id, acc, afterDone, afterList.length, newPct, allComplete);
       if (wrap) spawnEnergyBurst(wrap, acc);
-      if (airdropReward){ playAirdropRewardSound(); spawnCoinStack(id); }
       if (neon()){
         var card = root.querySelector('[data-card="' + id + '"]');
         if (card){ card.style.setProperty('--gl', acc); card.style.animation = 'neonFlash .78s ease'; }
@@ -2205,15 +2186,15 @@
       if (allComplete){
         var allMessage = state.activeTab === 'all' ? '오늘의 할 일을 모두 끝냈어요! 🎉' : '이 목록의 할 일을 모두 끝냈어요! 🎉';
         celebrateTaskBuddies(afterList.map(function(item){ return item.id; }), 5, true);
-        if (airdropReward) setTimeout(function(){ playRichSound('finale'); }, 900); else playRichSound('finale');
+        playRichSound('finale');
         spawnFireworksFinale(); showToast(allMessage, true); announce(allMessage);
       } else if (combo === 3 || combo === 5 || combo === 7){
         celebrateTaskBuddies([id], 3, false);
-        if (!airdropReward) playRichSound('combo', combo);
+        playRichSound('combo', combo);
         spawnComboConfetti(combo); announce(combo + '연속 콤보를 달성했어요.');
       } else {
         celebrateTaskBuddies([id], 3, false);
-        if (!airdropReward) playRichSound('complete', combo);
+        playRichSound('complete', combo);
         announce('할 일을 완료했어요.');
       }
       scheduleCompletionSettle(id, allComplete ? 2100 : 1500);
@@ -2375,6 +2356,7 @@
       case 'open-new': openNew(); break;
       case 'toggle': toggle(Number(id)); break;
       case 'edit': edit(Number(id)); break;
+      case 'del-inline': if (window.confirm('이 할 일을 삭제할까요?')) deleteTask(Number(id)); break;
       case 'close-modal': closeModal(); break;
       case 'save': saveDraft(); break;
       case 'delete': deleteTask(Number(id)); break;
@@ -2410,11 +2392,8 @@
       case 'toggle-theme':
         state.showThemePicker = !state.showThemePicker; render(); break;
       case 'toggle-sound': toggleSound(); break;
-      case 'open-shop': state.showShop = true; state.showThemePicker = false; state.showCal = false; render(); break;
-      case 'close-shop': state.showShop = false; render(); break;
-      case 'buy-accessory': buyAccessory(el.getAttribute('data-acc')); break;
-      case 'equip-accessory': equipAccessory(el.getAttribute('data-acc')); break;
       case 'toggle-reminders': toggleReminders(); break;
+      case 'toggle-reminder-sound': toggleReminderSound(); break;
       case 'close-reminder-guide': state.showReminderGuide = false; render(); break;
       case 'reload-page': location.reload(); break;
       case 'export-backup': exportBackup(); break;
@@ -2479,7 +2458,6 @@
     if (e.key === 'Escape' && state.showRecExport){ e.preventDefault(); state.showRecExport = false; render(); return; }
     if (e.key === 'Escape' && state.showRecommendations){ e.preventDefault(); toggleRecommendations(false); return; }
     if (e.key === 'Escape' && state.showStats){ e.preventDefault(); state.showStats = false; render(); return; }
-    if (e.key === 'Escape' && state.showShop){ e.preventDefault(); state.showShop = false; render(); return; }
     if (e.key === 'Escape' && state.showReminderGuide){ e.preventDefault(); state.showReminderGuide = false; render(); return; }
     var nt = e.target.closest('[data-field="newtab"]');
     if (nt){
@@ -2539,131 +2517,57 @@
     if (state.editingTab && !e.target.closest('.tab-add-wrap') && !e.target.closest('[data-tab-name]')){ cancelEditTab(); return; }
   });
 
-  // ---------- independent task-card buddies ----------
-  var cardRoamers = [], cardRoamerMemory = {}, cardRoamFrame = null, cardRoamLastTs = 0;
-  function cardRoamSpeed(stateName){ return stateName === 'run' ? 52 : (stateName === 'walk' ? 22 : 0); }
-  function pickCardRoamState(){
-    var r = Math.random();
-    if (r < 0.43) return 'walk';
-    if (r < 0.58) return 'run';
-    if (r < 0.77) return 'dance';
-    if (r < 0.94) return 'cheer';
-    return 'idle';
+  // ---------- task-card characters (stationary, swap activity drawing every few seconds) ----------
+  var charTimers = [];
+  function stopCharacterCycle(){ charTimers.forEach(clearTimeout); charTimers = []; }
+  function randomActivity(exclude){
+    var pool = ACTIVITY_KEYS.filter(function(a){ return a !== exclude; });
+    return pool[Math.floor(Math.random() * pool.length)] || ACTIVITY_KEYS[0];
   }
-  function scheduleCardRoamState(buddy, now){
-    var s = pickCardRoamState(), dur;
-    if (s === 'walk') dur = 2400 + Math.random() * 2400;
-    else if (s === 'run') dur = 900 + Math.random() * 900;
-    else if (s === 'dance') dur = 1500 + Math.random() * 1200;
-    else if (s === 'cheer') dur = 1200 + Math.random() * 1100;
-    else dur = 800 + Math.random() * 900;
-    buddy.state = s;
-    buddy.speed = cardRoamSpeed(s);
-    buddy.until = now + dur;
-    buddy.celebrateUntil = 0; buddy.celebrateJumps = 0;
-    buddy.el.className = 'task-character is-' + s;
-    if ((s === 'walk' || s === 'run') && Math.random() < .42) buddy.dir *= -1;
+  function randomMotion(){
+    var m = Math.random();
+    return m < .4 ? 'jump' : (m < .8 ? 'sway' : 'idle');
   }
-  function cardRoamBounds(buddy){
-    var rawMax = Math.max(0, buddy.zone.clientWidth - buddy.el.offsetWidth - 2);
-    var inset = Math.min(22, rawMax * .18);
-    return {
-      minX:inset,
-      maxX:Math.max(inset, rawMax - inset),
-      y:Math.max(0, buddy.zone.clientHeight - buddy.el.offsetHeight - 1)
-    };
+  function applyCharacter(el, activity, motion){
+    var style = el.getAttribute('data-char-style') || 'a';
+    el.setAttribute('data-activity', activity);
+    var fig = el.querySelector('.task-character-figure');
+    if (fig) fig.innerHTML = mascotSVG(style, activity);
+    el.className = 'task-character is-' + motion;
   }
-  function rememberCardRoamers(){
-    if (!cardRoamers || !cardRoamers.length) return;
-    var now = performance.now();
-    cardRoamers.forEach(function(buddy){
-      if (!buddy || !buddy.zone || !buddy.el) return;
-      var bounds = cardRoamBounds(buddy), span = bounds.maxX - bounds.minX;
-      cardRoamerMemory[buddy.taskId] = {
-        ratio:span > 0 ? Math.max(0, Math.min(1, (buddy.x - bounds.minX) / span)) : .5,
-        dir:buddy.dir, state:buddy.state, remaining:Math.max(120, buddy.until - now),
-        celebrateRemaining:buddy.celebrateUntil ? Math.max(0, buddy.celebrateUntil - now) : 0,
-        celebrateJumps:buddy.celebrateJumps || 0
-      };
-    });
+  function scheduleCharacter(el){
+    var t = setTimeout(function(){
+      if (!el.isConnected) return;
+      applyCharacter(el, randomActivity(el.getAttribute('data-activity')), randomMotion());
+      scheduleCharacter(el);
+    }, 4200 + Math.random() * 1600);   // ≈ every 5s, jittered so cards don't flip in lockstep
+    charTimers.push(t);
   }
-  function syncCardRoamers(){
-    cardRoamers = Array.prototype.map.call(root.querySelectorAll('[data-card-roamer]'), function(el, index){
-      var zone = el.closest('.task-character-zone');
-      var taskId = el.getAttribute('data-card-roamer'), memory = cardRoamerMemory[taskId];
-      var buddy = {taskId:taskId,el:el,zone:zone,x:0,y:0,dir:memory ? memory.dir : (index % 2 ? -1 : 1),state:'idle',speed:0,until:0,celebrateUntil:0,celebrateJumps:0};
-      var bounds = cardRoamBounds(buddy), span = bounds.maxX - bounds.minX, now = performance.now();
-      buddy.x = memory ? bounds.minX + span * memory.ratio : bounds.minX + span * Math.random();
-      buddy.y = bounds.y;
-      if (memory && memory.celebrateRemaining > 0){
-        buddy.state = 'celebrate'; buddy.celebrateJumps = memory.celebrateJumps || 3; buddy.celebrateUntil = now + memory.celebrateRemaining; buddy.until = buddy.celebrateUntil;
-        el.className = 'task-character is-celebrate-' + buddy.celebrateJumps;
-      } else if (memory){
-        buddy.state = memory.state === 'celebrate' ? 'idle' : memory.state;
-        buddy.speed = cardRoamSpeed(buddy.state); buddy.until = now + memory.remaining;
-        el.className = 'task-character is-' + buddy.state;
-      } else {
-        scheduleCardRoamState(buddy, now - Math.random() * 900);
-      }
-      el.style.transform = 'translate3d(' + Math.round(buddy.x) + 'px,' + Math.round(buddy.y) + 'px,0) scaleX(' + buddy.dir + ')';
-      return buddy;
-    });
-    cardRoamLastTs = 0;
-    if (!motionAllowed()){
-      if (cardRoamFrame) cancelAnimationFrame(cardRoamFrame);
-      cardRoamFrame = null;
-      cardRoamers.forEach(function(buddy){
-        var bounds = cardRoamBounds(buddy);
-        buddy.el.className = 'task-character is-idle';
-        buddy.el.style.transform = 'translate3d(' + Math.round((bounds.minX + bounds.maxX) / 2) + 'px,' + Math.round(bounds.y) + 'px,0)';
-      });
+  function startCharacterCycle(){
+    stopCharacterCycle();
+    var els = root.querySelectorAll('[data-char]');
+    if (!motionAllowed()){                       // reduced motion → keep a single calm, static drawing
+      Array.prototype.forEach.call(els, function(el){ el.className = 'task-character is-idle'; });
       return;
     }
-    if (!cardRoamFrame && cardRoamers.length) cardRoamFrame = requestAnimationFrame(cardRoamTick);
-  }
-  function cardRoamTick(ts){
-    if (!cardRoamers.length){ cardRoamFrame = null; return; }
-    if (!cardRoamLastTs) cardRoamLastTs = ts;
-    var dt = Math.min(60, ts - cardRoamLastTs) / 1000; cardRoamLastTs = ts;
-    var paused = state.showModal || state.showRecommendations || state.showStats;
-    cardRoamers = cardRoamers.filter(function(buddy){
-      if (!buddy.el.isConnected || !buddy.zone.isConnected) return false;
-      var bounds = cardRoamBounds(buddy);
-      buddy.y = bounds.y;
-      if (buddy.celebrateUntil && ts < buddy.celebrateUntil){
-        buddy.el.style.transform = 'translate3d(' + Math.round(buddy.x) + 'px,' + Math.round(buddy.y) + 'px,0) scaleX(' + buddy.dir + ')';
-        return true;
-      }
-      if (buddy.celebrateUntil){ buddy.celebrateUntil = 0; buddy.celebrateJumps = 0; scheduleCardRoamState(buddy, ts); }
-      if (!paused && (buddy.state === 'walk' || buddy.state === 'run')){
-        buddy.x += buddy.dir * buddy.speed * dt;
-        if (buddy.x <= bounds.minX){ buddy.x = bounds.minX; buddy.dir = 1; }
-        else if (buddy.x >= bounds.maxX){ buddy.x = bounds.maxX; buddy.dir = -1; }
-      } else {
-        buddy.x = Math.max(bounds.minX, Math.min(bounds.maxX, buddy.x));
-      }
-      buddy.el.style.transform = 'translate3d(' + Math.round(buddy.x) + 'px,' + Math.round(buddy.y) + 'px,0) scaleX(' + buddy.dir + ')';
-      if (!paused && ts >= buddy.until) scheduleCardRoamState(buddy, ts);
-      return true;
+    Array.prototype.forEach.call(els, function(el){
+      el.className = 'task-character is-' + randomMotion();
+      scheduleCharacter(el);
     });
-    cardRoamFrame = requestAnimationFrame(cardRoamTick);
   }
-
   function celebrateTaskBuddies(taskIds, jumps, grand){
-    var wanted = taskIds.map(String), buddies = cardRoamers.filter(function(buddy){ return wanted.indexOf(String(buddy.taskId)) !== -1; });
-    if (!buddies.length) return;
-    var step = 360, now = performance.now(), duration = jumps * step + 90;
-    buddies.forEach(function(buddy){
-      buddy.state = 'celebrate'; buddy.speed = 0; buddy.celebrateJumps = jumps; buddy.celebrateUntil = now + duration; buddy.until = buddy.celebrateUntil;
-      buddy.el.className = 'task-character is-celebrate-' + jumps;
-    });
+    var wanted = taskIds.map(String);
+    var els = Array.prototype.filter.call(root.querySelectorAll('[data-char]'), function(el){ return wanted.indexOf(String(el.getAttribute('data-char'))) !== -1; });
+    if (!els.length) return;
+    els.forEach(function(el){ applyCharacter(el, 'daily', 'celebrate'); });
     if (!motionAllowed()) return;
+    var step = 360, duration = jumps * step + 90;
     var layer = document.createElement('div'); layer.className = 'buddy-firework-layer'; document.body.appendChild(layer);
     var pal = BURST_PAL[state.theme] || BURST_PAL.light;
     function fireRound(){
-      buddies.forEach(function(buddy){
-        if (!buddy.el.isConnected) return;
-        var rect = buddy.el.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height * .3;
+      els.forEach(function(el){
+        if (!el.isConnected) return;
+        var rect = el.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height * .3;
         var count = grand ? 11 : 8;
         for (var p = 0; p < count; p++){
           var particle = document.createElement('span'), angle = Math.PI * 2 * p / count + Math.random() * .25, dist = (grand ? 25 : 19) + Math.random() * (grand ? 23 : 17);
@@ -2679,20 +2583,46 @@
     setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, duration + 780);
   }
 
-  function spawnCoinStack(taskId){
-    if (!motionAllowed()) return;
-    var buddy = cardRoamers.find(function(item){ return String(item.taskId) === String(taskId); });
-    var anchor = buddy && buddy.el.isConnected ? buddy.el : root.querySelector('[data-card="' + taskId + '"]');
-    if (!anchor) return;
-    var rect = anchor.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height * .48;
-    var layer = document.createElement('div'); layer.className = 'coin-stack-layer'; document.body.appendChild(layer);
-    for (var i = 0; i < 8; i++){
-      var coin = document.createElement('span'); coin.className = 'reward-coin'; coin.textContent = '₩';
-      coin.style.left = (x + (i % 2 ? 4 : -4) + (Math.random() * 4 - 2)) + 'px'; coin.style.top = y + 'px';
-      coin.style.setProperty('--land-y', (12 - Math.floor(i / 2) * 4) + 'px'); coin.style.animationDelay = (i * .075) + 's';
-      layer.appendChild(coin);
-    }
-    setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1600);
+  // ---------- visitor counter (today / total, via a shared counter service) ----------
+  var VISIT_NS = 'today_beryl_one_v1';
+  function updateVisitorUI(){
+    var t = root.querySelector('[data-vp="today"]'), a = root.querySelector('[data-vp="total"]');
+    if (t) t.textContent = state.visitToday == null ? '–' : state.visitToday;
+    if (a) a.textContent = state.visitTotal == null ? '–' : state.visitTotal;
+  }
+  function visitFetch(key, inc){
+    var url = 'https://api.counterapi.dev/v1/' + VISIT_NS + '/' + key + (inc ? '/up' : '/');
+    return fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      return d && typeof d.count === 'number' ? d.count : null;
+    }).catch(function(){ return null; });
+  }
+  function trackVisit(){
+    var d = new Date();
+    var stamp = d.getFullYear() + '_' + (d.getMonth() + 1) + '_' + d.getDate();
+    var dayKey = 'd_' + stamp;
+    // Count each browser once ever (total) and once per day (today); otherwise just read the live values.
+    var incTotal = false, incToday = false;
+    try {
+      incTotal = localStorage.getItem('tv_total_v1') !== '1';
+      incToday = localStorage.getItem('tv_day_v1') !== stamp;
+    } catch (_) {}
+    // seed the UI from cache first so numbers appear instantly / survive an offline load
+    try {
+      var cT = localStorage.getItem('vc_total'), cD = localStorage.getItem('vc_day_' + stamp);
+      if (cT != null) state.visitTotal = Number(cT);
+      if (cD != null) state.visitToday = Number(cD);
+      updateVisitorUI();
+    } catch (_) {}
+    visitFetch('total', incTotal).then(function(n){
+      if (n == null) return;
+      state.visitTotal = n; updateVisitorUI();
+      try { if (incTotal) localStorage.setItem('tv_total_v1', '1'); localStorage.setItem('vc_total', n); } catch (_) {}
+    });
+    visitFetch(dayKey, incToday).then(function(n){
+      if (n == null) return;
+      state.visitToday = n; updateVisitorUI();
+      try { if (incToday) localStorage.setItem('tv_day_v1', stamp); localStorage.setItem('vc_day_' + stamp, n); } catch (_) {}
+    });
   }
 
   // ---------- init ----------
@@ -2701,6 +2631,7 @@
   if (state.remindersOn && !(('Notification' in window) && Notification.permission === 'granted')) state.remindersOn = false;
   loadDeployedRecs();
   render();
+  trackVisit();
   if (state.remindersOn) startReminderLoop();
   if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 })();
